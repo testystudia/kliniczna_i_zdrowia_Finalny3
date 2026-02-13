@@ -1,0 +1,2277 @@
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Symulator Egzaminu Otwartego - Psychologia Kliniczna</title>
+    <style>
+      :root {
+        --primary: #1e3a8a;
+        --success: #10b981;
+        --error: #b91c1c;
+        --warning: #f59e0b;
+        --bg: #f3f4f6;
+        --text: #1f2937;
+        --card: #ffffff;
+      }
+
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+      }
+
+      .container {
+        max-width: 800px;
+        width: 100%;
+        background: var(--card);
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      header {
+        background: var(--primary);
+        color: white;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .progress-bar {
+        height: 6px;
+        background: #e5e7eb;
+        width: 100%;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--success);
+        width: 0%;
+        transition: width 0.3s;
+      }
+
+      .content {
+        padding: 30px;
+      }
+
+      .question-box {
+        margin-bottom: 20px;
+      }
+
+      .question-title {
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 10px;
+      }
+
+      .question-text {
+        font-size: 1.1rem;
+        line-height: 1.5;
+        margin-bottom: 20px;
+      }
+
+      textarea {
+        width: 100%;
+        height: 150px;
+        padding: 15px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 1rem;
+        resize: vertical;
+        box-sizing: border-box;
+        transition: border-color 0.3s;
+      }
+
+      textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+      }
+
+      .controls {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+      }
+
+      button {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        color: white;
+      }
+
+      .btn-check {
+        background: var(--primary);
+      }
+      .btn-check:hover {
+        background: #1e40af;
+      }
+
+      .btn-next {
+        background: var(--success);
+        display: none;
+      }
+      .btn-next:hover {
+        background: #059669;
+      }
+
+      .btn-retry {
+        background: var(--warning);
+        color: black;
+        display: none;
+      }
+
+      .navigation {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 2px solid #e5e7eb;
+        position: sticky;
+        bottom: 0;
+        background: white;
+        z-index: 100;
+        padding-bottom: 10px;
+      }
+
+      .btn-prev,
+      .btn-forward {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        background: #6b7280;
+        color: white;
+      }
+
+      .btn-prev:hover,
+      .btn-forward:hover {
+        background: #4b5563;
+      }
+
+      .btn-prev:disabled,
+      .btn-forward:disabled {
+        background: #d1d5db;
+        cursor: not-allowed;
+      }
+
+      .star-button {
+        background: none;
+        border: 2px solid #d1d5db;
+        border-radius: 6px;
+        padding: 8px 16px;
+        font-size: 1.5rem;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .star-button:hover {
+        transform: scale(1.1);
+        border-color: #f59e0b;
+      }
+
+      .star-button.starred {
+        color: #f59e0b;
+        border-color: #f59e0b;
+      }
+
+      .star-button.unstarred {
+        color: #d1d5db;
+      }
+
+      .repeat-mode-banner {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 10px 20px;
+        text-align: center;
+        font-weight: 600;
+        border-bottom: 2px solid #f59e0b;
+      }
+
+      .btn-repeat {
+        background: #f59e0b;
+        color: white;
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 20px;
+      }
+
+      .btn-repeat:hover {
+        background: #d97706;
+      }
+
+      .completion-panel {
+        padding: 30px;
+        text-align: center;
+        display: none;
+      }
+
+      .completion-panel h2 {
+        color: var(--primary);
+        margin-bottom: 20px;
+      }
+
+      .feedback {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f8fafc;
+        border-radius: 8px;
+        border-left: 5px solid var(--primary);
+        display: none;
+        animation: slideIn 0.3s;
+      }
+
+      .feedback h3 {
+        margin-top: 0;
+        font-size: 1rem;
+        text-transform: uppercase;
+        color: var(--text);
+      }
+
+      .keywords-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin: 15px 0;
+      }
+
+      .keyword-tag {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+
+      .tag-missed {
+        background: #fee2e2;
+        color: var(--error);
+        border: 1px solid var(--error);
+      }
+      .tag-hit {
+        background: #d1fae5;
+        color: var(--success);
+        border: 1px solid var(--success);
+      }
+
+      .model-answer {
+        margin-top: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #e2e8f0;
+        font-style: italic;
+        color: #4b5563;
+      }
+
+      .score-display {
+        font-weight: 800;
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+      }
+
+      .score-high {
+        color: var(--success);
+      }
+      .score-med {
+        color: var(--warning);
+      }
+      .score-low {
+        color: var(--error);
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .btn-reset {
+        background: #dc2626;
+        color: white;
+        padding: 8px 16px;
+        font-size: 0.85rem;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+      }
+
+      .btn-reset:hover {
+        background: #b91c1c;
+      }
+
+      .repeat-list {
+        margin: 20px 0;
+        padding: 20px;
+        background: #fef3c7;
+        border-radius: 8px;
+        text-align: left;
+      }
+
+      .repeat-list h3 {
+        margin-top: 0;
+        color: #92400e;
+      }
+
+      .repeat-item {
+        padding: 10px;
+        margin: 5px 0;
+        background: white;
+        border-radius: 4px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .repeat-item button {
+        background: #dc2626;
+        padding: 5px 10px;
+        font-size: 0.8rem;
+      }
+
+      .repeat-item button:hover {
+        background: #b91c1c;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="repeat-mode-banner" id="repeat-banner" style="display: none">
+        ⭐ TRYB POWTÓRKI - Pytania oznaczone gwiazdką
+      </div>
+      <header>
+        <div><strong>SYMULATOR EGZAMINU</strong> | Pytania Otwarte</div>
+        <div style="display: flex; align-items: center; gap: 15px">
+          <span id="q-counter">Pytanie 1 / 1</span>
+          <button class="btn-reset" onclick="app.resetProgress()">
+            🔄 Reset
+          </button>
+        </div>
+      </header>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress"></div>
+      </div>
+
+      <div class="content" id="main-content">
+        <div class="question-box">
+          <div class="question-title" id="q-category">Kategoria</div>
+          <div class="question-text" id="q-text">Treść pytania...</div>
+        </div>
+
+        <textarea
+          id="user-input"
+          placeholder="Wpisz swoją odpowiedź tutaj... Pamiętaj o używaniu fachowego słownictwa."
+        ></textarea>
+
+        <div class="controls">
+          <button class="btn-check" id="btn-check" onclick="app.checkAnswer()">
+            SPRAWDŹ ODPOWIEDŹ
+          </button>
+          <div style="display: flex; gap: 10px">
+            <button
+              class="btn-retry"
+              id="btn-retry"
+              onclick="app.retryQuestion()"
+            >
+              SPRÓBUJ PONOWNIE
+            </button>
+            <button class="btn-next" id="btn-next" onclick="app.nextQuestion()">
+              NASTĘPNE PYTANIE →
+            </button>
+          </div>
+        </div>
+
+        <div class="feedback" id="feedback-panel">
+          <div class="score-display" id="score-val">Wynik: 0%</div>
+
+          <h3>Weryfikacja słów kluczy:</h3>
+          <div class="keywords-grid" id="keywords-container"></div>
+
+          <div class="model-answer">
+            <strong>Modelowa odpowiedź:</strong><br />
+            <span id="model-text">...</span>
+          </div>
+        </div>
+        <div class="navigation">
+          <button class="btn-prev" id="btn-prev" onclick="app.prevQuestion()">
+            ← WSTECZ
+          </button>
+          <button
+            class="star-button unstarred"
+            id="star-btn"
+            onclick="app.toggleStar()"
+          >
+            ★
+          </button>
+          <button
+            class="btn-forward"
+            id="btn-forward"
+            onclick="app.forwardQuestion()"
+          >
+            DALEJ →
+          </button>
+        </div>
+      </div>
+
+      <div class="completion-panel" id="completion-panel">
+        <h2>🎉 Gratulacje! Ukończyłeś wszystkie pytania!</h2>
+        <p>
+          Pytań oznaczonych do powtórki: <strong id="starred-count">0</strong>
+        </p>
+
+        <div id="repeat-list-container" style="display: none">
+          <div class="repeat-list">
+            <h3>📝 Lista pytań do powtórki:</h3>
+            <div id="repeat-items"></div>
+          </div>
+          <button
+            class="btn-repeat"
+            id="btn-start-repeat"
+            onclick="app.startRepeatMode()"
+          >
+            ⭐ ROZPOCZNIJ POWTÓRKĘ
+          </button>
+        </div>
+
+        <button
+          class="btn-check"
+          onclick="app.restartQuiz()"
+          style="margin-top: 10px"
+        >
+          🔄 ZACZNIJ OD NOWA
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // ============================================
+      // TUTAJ WKLEJ SWOJĄ PACZKĘ PYTAŃ
+      // Format: const questions = [ {...}, {...}, ... ];
+      // ============================================
+
+      const questions = [
+        // ===== ISTNIEJĄCE 8 PYTAŃ (ZACHOWANE 1:1) =====
+        {
+          id: 1,
+          category: "Teoria Transakcyjna Stresu (Lazarus)",
+          text: "Opisz trzy rodzaje oceny pierwotnej choroby jako sytuacji stresowej wg Lazarusa. Wyjaśnij znaczenie każdego z nich.",
+          keywords: ["krzywda", "strata", "wyzwanie", "zysk", "mobilizacja"],
+          model:
+            "Zgodnie z teorią transakcyjną, ocena pierwotna może przyjąć formę: 1. Krzywdy/Straty (szkoda już się stała, poczucie niesprawiedliwości), 2. Zagrożenia (przewidywanie przyszłej straty), 3. Wyzwania (trudna sytuacja, ale dająca szansę na zysk i mobilizację do walki).",
+        },
+        {
+          id: 2,
+          category: "Psychologia Zdrowia (Wzory Zachowań)",
+          text: "Scharakteryzuj Wzór Zachowania A (WZA). Wymień jego trzy główne składowe oraz wskaż, który element jest uważany za 'toksyczny składnik' zwiększający ryzyko chorób serca.",
+          keywords: [
+            "rywalizacja",
+            "pośpiech",
+            "niecierpliwość",
+            "wrogość",
+            "gniew",
+            "toksyczny",
+          ],
+          model:
+            "WZA składa się z trzech cech: silnego napędu/rywalizacji (H), zaangażowania w pracę (J) oraz szybkości/niecierpliwości (S). Toksycznym składnikiem, który realnie zwiększa ryzyko zawału, nie jest sama ambicja, lecz wrogość (antagonizm) i gniew.",
+        },
+        {
+          id: 3,
+          category: "Teoria Adaptacji Poznawczej (S. Taylor)",
+          text: "Wymień i krótko opisz trzy filary adaptacji poznawczej do choroby przewlekłej według teorii Shelley Taylor.",
+          keywords: [
+            "znaczenie",
+            "sens",
+            "kontrola",
+            "wartość",
+            "porównania w dół",
+            "iluzje",
+          ],
+          model:
+            "Adaptacja opiera się na: 1. Poszukiwaniu znaczenia (nadanie sensu chorobie), 2. Odzyskaniu poczucia kontroli (nawet iluzorycznej, np. nad dietą), 3. Wzroście poczucia własnej wartości poprzez porównania społeczne w dół ('inni mają gorzej').",
+        },
+        {
+          id: 4,
+          category: "Determinanty Zdrowia (Lalonde)",
+          text: "Zgodnie z koncepcją Pól Lalonde'a, wymień 4 grupy czynników wpływających na zdrowie i wskaż, która z nich ma największy udział procentowy.",
+          keywords: [
+            "styl życia",
+            "zachowanie",
+            "biologia",
+            "genetyka",
+            "środowisko",
+            "opieka zdrowotna",
+            "40%",
+            "50%",
+          ],
+          model:
+            "Pola Lalonde'a to: 1. Styl życia (zachowania zdrowotne) – największy wpływ (ok. 50%), 2. Czynniki biologiczne/genetyczne (ok. 20%), 3. Środowisko fizyczne i społeczne (ok. 20%), 4. Opieka zdrowotna (ok. 10%).",
+        },
+        {
+          id: 5,
+          category: "Paradygmat Systemowy",
+          text: "Wyjaśnij pojęcie 'cyrkularności' w terapii systemowej oraz rolę 'pacjenta identyfikowanego' w utrzymaniu homeostazy rodziny.",
+          keywords: [
+            "cyrkularność",
+            "sprzężenie",
+            "homeostaza",
+            "pacjent identyfikowany",
+            "delegat",
+            "objaw",
+          ],
+          model:
+            "Cyrkularność oznacza brak liniowej przyczyny (A wpływa na B, a B na A). Objaw pacjenta identyfikowanego (delegata) pełni funkcję stabilizatora systemu, pomagając utrzymać homeostazę (np. odwraca uwagę od konfliktu rodziców).",
+        },
+        {
+          id: 6,
+          category: "Diagnoza Kliniczna (ICD-11)",
+          text: "Na czym polega zmiana podejścia w diagnozie zaburzeń osobowości w ICD-11? Użyj pojęć: kategorialny, dymensjonalny, domeny.",
+          keywords: [
+            "dymensjonalny",
+            "wymiarowy",
+            "nasilenie",
+            "domeny",
+            "cechy",
+            "kategorialny",
+          ],
+          model:
+            "ICD-11 odchodzi od modelu kategorialnego (konkretne typy zaburzeń) na rzecz modelu dymensjonalnego. Ocenia się stopień nasilenia dysfunkcji (lekkie, umiarkowane, ciężkie) oraz profiluje osobowość w oparciu o 5 domen cech (np. Dystans, Odhamowanie).",
+        },
+        {
+          id: 7,
+          category: "Teoria Autodeterminacji (SDT)",
+          text: "Jakie trzy podstawowe potrzeby muszą zostać zaspokojone, aby pacjent przewlekle chory (np. z cukrzycą) rozwinął motywację wewnętrzną do leczenia?",
+          keywords: [
+            "autonomia",
+            "kompetencja",
+            "związek",
+            "więzi",
+            "relacje",
+            "motywacja",
+          ],
+          model:
+            "Według SDT kluczowe są potrzeby: 1. Autonomii (poczucie wyboru, brak przymusu), 2. Kompetencji (poczucie skuteczności, 'potrafię to zrobić'), 3. Powiązań z innymi (wsparcie społeczne, relacja).",
+        },
+        {
+          id: 8,
+          category: "Psychoonkologia",
+          text: "Wyjaśnij mechanizm kancerofobii i tzw. 'paradoks unikania'. Dlaczego silny lęk może pogarszać rokowania?",
+          keywords: [
+            "lęk",
+            "unikanie",
+            "zaprzeczanie",
+            "opóźnienie",
+            "diagnoza",
+            "badania",
+          ],
+          model:
+            "Kancerofobia (irracjonalny lęk przed rakiem) uruchamia mechanizm unikania i zaprzeczania. Paradoks polega na tym, że osoba z lęku unika badań profilaktycznych lub wizyty u lekarza mimo objawów, co prowadzi do opóźnienia diagnozy i pogorszenia rokować.",
+        },
+
+        // ===== PYTANIA 9-48 Z PACZKI 1 (ZACHOWANE 1:1) =====
+
+        {
+          id: 9,
+          category: "Koncepcja Psychodynamiczna",
+          text: "Wyjaśnij mechanizm 'przeniesienia' w terapii psychodynamicznej. Podaj przykład sytuacji przeniesienia i wskaż, jaką funkcję terapeutyczną pełni to zjawisko.",
+          keywords: [
+            "przeniesienie",
+            "projekcja",
+            "relacja",
+            "obiekt wewnętrzny",
+            "przeszłość",
+            "korekcyjne doświadczenie",
+          ],
+          model:
+            "Przeniesienie to proces, w którym pacjent nieświadomie przypisuje terapeucie cechy ważnych osób ze swojej przeszłości (np. autorytarnego ojca) i przeżywa wobec niego dawne uczucia. Przykład: pacjent reaguje lękiem na każdą konfrontację terapeuty, jakby groziła mu kara. Funkcja: umożliwia przepracowanie nieświadomych schematów relacyjnych i uzyskanie korekcyjnego doświadczenia emocjonalnego.",
+        },
+        {
+          id: 10,
+          category: "Koncepcja CBT (II Fala)",
+          text: "Opisz Model ABC Alberta Ellisa. Wyjaśnij, dlaczego według tej koncepcji to nie same wydarzenia wywołują emocje, lecz nasze przekonania o nich.",
+          keywords: [
+            "ABC",
+            "Ellis",
+            "aktywujące",
+            "przekonania",
+            "konsekwencje",
+            "irracjonalne",
+            "restrukturyzacja",
+          ],
+          model:
+            "Model ABC: A (Activating event) – wydarzenie aktywujące, B (Beliefs) – przekonania/myśli na temat A, C (Consequences) – konsekwencje emocjonalne i behawioralne. Kluczowa teza: to nie A bezpośrednio wywołuje C, lecz B (nasze interpretacje). Przykład: zwolnienie z pracy (A) + myśl 'Jestem nikim' (B irracjonalne) = depresja (C). Zmiana B na racjonalne → zmiana C.",
+        },
+        {
+          id: 11,
+          category: "Psychologia Zdrowia (Lazarus)",
+          text: "Czym różni się ocena pierwotna od oceny wtórnej w teorii transakcyjnej stresu Lazarusa? Podaj przykład obu typów oceny w kontekście diagnozy cukrzycy.",
+          keywords: [
+            "ocena pierwotna",
+            "ocena wtórna",
+            "zasoby",
+            "radzenie sobie",
+            "stres",
+            "Lazarus",
+          ],
+          model:
+            "Ocena pierwotna: 'Czy to mi szkodzi?' (krzywda/zagrożenie/wyzwanie). Ocena wtórna: 'Czy mogę sobie z tym poradzić? Jakie mam zasoby?'. Przykład diagnozy cukrzycy: Ocena pierwotna – 'To wyzwanie, mogę nauczyć się żyć z chorobą'. Ocena wtórna – 'Mam wsparcie rodziny, dostęp do edukacji diabetologicznej, potrafię się zdyscyplinować'.",
+        },
+        {
+          id: 12,
+          category: "Koncepcja Psychodynamiczna",
+          text: "Wymień i krótko scharakteryzuj trzy poziomy mechanizmów obronnych według klasyfikacji psychodynamicznej. Podaj po jednym przykładzie dla każdego poziomu.",
+          keywords: [
+            "mechanizmy obronne",
+            "prymitywne",
+            "neurotyczne",
+            "dojrzałe",
+            "rozszczepienie",
+            "wyparcie",
+            "sublimacja",
+          ],
+          model:
+            "1. Prymitywne (archaiczne): rozszczepienie (dzielenie świata na 'całkiem dobry' i 'całkiem zły'), zaprzeczanie, projekcja. 2. Neurotyczne: wyparcie (wypychanie nieprzyjemnych treści do nieświadomości), racjonalizacja, intelektualizacja. 3. Dojrzałe: sublimacja (przekierowanie energii popędowej na społecznie wartościowe cele), humor, altruizm, tłumienie świadome.",
+        },
+        {
+          id: 13,
+          category: "Koncepcja CBT (II Fala)",
+          text: "Opisz koncepcję Triady Becka w depresji. Wymień trzy obszary negatywnych przekonań charakterystycznych dla pacjentów z depresją.",
+          keywords: [
+            "Beck",
+            "triada",
+            "negatywne",
+            "siebie",
+            "świat",
+            "przyszłość",
+            "depresja",
+          ],
+          model:
+            "Triada Becka to trzy obszary zniekształceń poznawczych w depresji: 1. Negatywny obraz siebie ('Jestem bezwartościowy, niezdolny'), 2. Negatywny obraz świata ('Świat jest wrogi, niesprawiedliwy'), 3. Negatywny obraz przyszłości ('Nic się nie zmieni, zawsze będzie źle'). Te przekonania wzajemnie się wzmacniają i podtrzymują objawy depresyjne.",
+        },
+        {
+          id: 14,
+          category: "Model Salutogenetyczny (Antonovsky)",
+          text: "Wyjaśnij pojęcie 'Poczucie Koherencji' (SOC) według Aarona Antonovsky'ego. Wymień i opisz trzy komponenty SOC.",
+          keywords: [
+            "SOC",
+            "poczucie koherencji",
+            "zrozumiałość",
+            "zaradność",
+            "sensowność",
+            "Antonovsky",
+            "salutogeneza",
+          ],
+          model:
+            "SOC (Sense of Coherence) to globalna orientacja życiowa składająca się z: 1. Zrozumiałość (świat jest przewidywalny i uporządkowany), 2. Zaradność/Sterowalność (mam zasoby, by sobie radzić), 3. Sensowność (warto się angażować, życie ma sens). Wysoki SOC chroni przed chorobą mimo stresorów – jest kluczem do utrzymania zdrowia w nurcie salutogenezy.",
+        },
+        {
+          id: 15,
+          category: "Koncepcja Psychodynamiczna",
+          text: "Czym jest 'opór' w terapii psychodynamicznej? Podaj trzy przykłady zachowań wskazujących na opór pacjenta oraz wyjaśnij jego funkcję obronną.",
+          keywords: [
+            "opór",
+            "lęk",
+            "status quo",
+            "milczenie",
+            "spóźnianie",
+            "unikanie",
+            "zmiana",
+          ],
+          model:
+            "Opór to nieświadome pragnienie pacjenta do zachowania status quo i lęk przed zmianą. Przykłady: milczenie, spóźnianie się na sesje, unikanie trudnych tematów, 'zapominanie' o płatności. Funkcja: ochrona przed lękiem wynikającym z konfrontacji z bolesną prawdą o sobie. Współcześnie opór traktowany jako komunikat o lęku lub braku zaufania – materiał terapeutyczny, a nie przeszkoda.",
+        },
+        {
+          id: 16,
+          category: "Koncepcja Humanistyczno-Egzystencjalna (Yalom)",
+          text: "Wymień i krótko scharakteryzuj cztery 'egzystencjalia' (ostateczne daności) według Irvina Yaloma. Wyjaśnij, dlaczego są one źródłem lęku egzystencjalnego.",
+          keywords: [
+            "Yalom",
+            "śmierć",
+            "wolność",
+            "izolacja",
+            "bezsens",
+            "lęk egzystencjalny",
+            "daności",
+          ],
+          model:
+            "Cztery egzystencjalia Yaloma: 1. Śmierć (nieuchronność, lęk przed nicością), 2. Wolność (brak z góry określonego sensu, odpowiedzialność za wybory), 3. Izolacja egzystencjalna (fundamentalna samotność, nieprzekraczalna przepaść między 'ja' a innymi), 4. Bezsens (brak obiektywnego znaczenia życia). Są źródłem lęku, bo uświadamiają kruchość istnienia i konieczność samodzielnego kreowania sensu.",
+        },
+        {
+          id: 17,
+          category: "Koncepcja Psychodynamiczna",
+          text: "Wyjaśnij różnicę między przeniesieniem a przeciwprzeniesieniem. Jak terapeuta może wykorzystać przeciwprzeniesienie jako narzędzie diagnostyczne?",
+          keywords: [
+            "przeniesienie",
+            "przeciwprzeniesienie",
+            "projekcja",
+            "emocje terapeuty",
+            "narzędzie diagnostyczne",
+            "identyfikacja projekcyjna",
+          ],
+          model:
+            "Przeniesienie: pacjent nieświadomie przypisuje terapeucie cechy osób z przeszłości. Przeciwprzeniesienie: reakcja emocjonalna terapeuty na pacjenta. Może być odpowiedzią na przeniesienie lub własne nieuświadomione treści terapeuty. Narzędzie diagnostyczne: silne uczucia terapeuty (np. irytacja, senność, lęk) mogą być wskazówką o wewnętrznym świecie pacjenta (identyfikacja projekcyjna) – np. senność może sygnalizować obronę pacjenta przed bolesnym afektem.",
+        },
+        {
+          id: 18,
+          category: "Psychologia Zdrowia (Wzory Zachowań)",
+          text: "Scharakteryzuj Wzór Zachowania C (WZC). Wyjaśnij, dlaczego tłumienie emocji jest uznawane za czynnik ryzyka chorób nowotworowych i autoimmunologicznych.",
+          keywords: [
+            "WZC",
+            "tłumienie",
+            "emocje",
+            "nowotwory",
+            "stres",
+            "immunosupresja",
+            "kortyzol",
+          ],
+          model:
+            "WZC charakteryzuje się: tłumieniem gniewu, uległością, unikaniem konfliktów, nadmierną potrzebą aprobaty. Mechanizm: chroniczne tłumienie emocji → aktywacja osi HPA → nadmiar kortyzolu → immunosupresja (osłabienie odpowiedzi komórek NK zwalczających komórki nowotworowe) → zwiększone ryzyko raka. Dodatkowo: chroniczny stres psychiczny bez rozładowania prowadzi do stanów zapalnych.",
+        },
+        {
+          id: 19,
+          category: "Koncepcja CBT (III Fala)",
+          text: "Na czym polega terapia ACT (Akceptacja i Zaangażowanie)? Wyjaśnij różnicę między ACT a klasycznym CBT w podejściu do myśli automatycznych.",
+          keywords: [
+            "ACT",
+            "akceptacja",
+            "defuzja",
+            "wartości",
+            "zaangażowanie",
+            "mindfulness",
+            "Hayes",
+          ],
+          model:
+            "ACT (Acceptance and Commitment Therapy) należy do III fali CBT. Różnica: Klasyczne CBT dąży do zmiany treści myśli (restrukturyzacja). ACT uczy akceptacji myśli i emocji bez walki z nimi (defuzja poznawcza – 'mam myśl, że jestem do niczego' zamiast 'jestem do niczego'). Cel: życie zgodne z wartościami mimo trudnych doświadczeń wewnętrznych. Kluczowe komponenty: mindfulness, akceptacja, zaangażowanie w działanie.",
+        },
+        {
+          id: 20,
+          category: "Koncepcja CBT (III Fala)",
+          text: "Czym jest 'mindfulness' (uważna obecność)? Wyjaśnij, jak praktyka mindfulness może wpływać na redukcję ruminacji depresyjnych.",
+          keywords: [
+            "mindfulness",
+            "uważność",
+            "tu i teraz",
+            "obserwacja",
+            "bezocenność",
+            "ruminacja",
+            "MBCT",
+          ],
+          model:
+            "Mindfulness to świadoma, bezocenna obserwacja doświadczeń w chwili obecnej (myśli, emocji, wrażeń cielesnych) bez automatycznego reagowania. Mechanizm redukcji ruminacji: zamiast tonąć w negatywnych myślach o przeszłości/przyszłości (ruminacja), pacjent uczy się je dostrzegać jako przemijające zjawiska mentalne ('chmury na niebie umysłu'). To przerywa automatyczne pętle myślowe typowe dla depresji (MBCT – Mindfulness-Based Cognitive Therapy).",
+        },
+        {
+          id: 21,
+          category: "Determinanty Zdrowia (Strategie)",
+          text: "Porównaj strategię negatywną i pozytywną w promocji zdrowia. Podaj przykłady obu strategii oraz wskaż, która jest skuteczniejsza długofalowo i dlaczego.",
+          keywords: [
+            "strategia negatywna",
+            "strategia pozytywna",
+            "strach",
+            "zasoby",
+            "reaktancja",
+            "promocja zdrowia",
+          ],
+          model:
+            "Strategia negatywna: odstraszanie poprzez lęk (np. zdjęcia chorych płuc na paczkach papierosów). Ryzyko: reaktancja psychologiczna, wypieranie. Strategia pozytywna: wzmacnianie zasobów i kompetencji (np. warsztaty zdrowego gotowania, promowanie sportu jako radości). Długofalowo skuteczniejsza jest strategia pozytywna – buduje motywację wewnętrzną i poczucie sprawstwa zamiast wywołać obronę lub bunt.",
+        },
+        {
+          id: 22,
+          category: "Paradygmat Systemowy",
+          text: "Wyjaśnij różnicę między modelem linearnym a cyrkularnym przyczynowości w terapii rodzin. Podaj przykład tej samej sytuacji rodzinnej opisanej w obu modelach.",
+          keywords: [
+            "cyrkularność",
+            "linearność",
+            "przyczyna",
+            "skutek",
+            "sprzężenie zwrotne",
+            "system",
+          ],
+          model:
+            "Model linearny: A powoduje B (np. 'Dziecko ma objawy, bo matka jest nadopiekuńcza'). Model cyrkularny: A i B wpływają na siebie wzajemnie w pętli (dziecko ma lęk → matka zwiększa opiekę → dziecko staje się bardziej zależne → matka czuje się potrzebna i jeszcze bardziej ochrania → lęk dziecka rośnie). W systemie nie ma jednej przyczyny – wszyscy uczestnicy współtworzą wzorzec.",
+        },
+        {
+          id: 23,
+          category: "Paradygmat Systemowy",
+          text: "Czym jest 'homeostaza' w kontekście systemu rodzinnego? Wyjaśnij, dlaczego objaw jednego członka rodziny może pełnić funkcję stabilizującą dla całego systemu.",
+          keywords: [
+            "homeostaza",
+            "równowaga",
+            "pacjent identyfikowany",
+            "funkcja objawu",
+            "stabilizacja",
+            "system",
+          ],
+          model:
+            "Homeostaza to dążenie systemu do utrzymania równowagi i stałości mimo zmian. Objaw pacjenta identyfikowanego (np. anoreksja córki) pełni funkcję stabilizującą: odwraca uwagę od konfliktów małżeńskich rodziców, daje rodzinie wspólny cel (ratowanie dziecka), utrwala role ('silny ojciec', 'martwiąca się matka'). Bez objawu system musiałby zmienić się lub skonfrontować z głębszymi problemami – dlatego nieświadomie go podtrzymuje.",
+        },
+        {
+          id: 24,
+          category: "Teoria Adaptacji Poznawczej (Taylor)",
+          text: "Wyjaśnij, czym są 'porównania społeczne w dół' w kontekście adaptacji do choroby przewlekłej. Podaj przykład i wskaż funkcję tego mechanizmu.",
+          keywords: [
+            "porównania w dół",
+            "Taylor",
+            "samoocena",
+            "adaptacja",
+            "choroba przewlekła",
+            "wartość własna",
+          ],
+          model:
+            "Porównania społeczne w dół to porównywanie się z osobami w gorszej sytuacji ('Inni mają gorzej niż ja'). Przykład: pacjent po amputacji stopy porównuje się z osobą sparaliżowaną od pasa w dół i myśli 'Przynajmniej mogę chodzić na protezie'. Funkcja: wzrost poczucia własnej wartości, redukcja zagrożenia dla ego, utrzymanie nadziei. Jest jednym z trzech filarów adaptacji poznawczej wg Shelley Taylor.",
+        },
+        {
+          id: 25,
+          category: "Koncepcja Psychodynamiczna",
+          text: "Czym jest 'relacja obiektalna' w psychodynamicznej teorii rozwoju? Wyjaśnij pojęcie 'obiekt wewnętrzny' i jego wpływ na dorosłe relacje pacjenta.",
+          keywords: [
+            "relacje obiektalne",
+            "obiekt wewnętrzny",
+            "reprezentacja",
+            "internalizacja",
+            "przywiązanie",
+            "Winnicott",
+          ],
+          model:
+            "Relacja obiektalna to wewnętrzna reprezentacja (obraz) ważnych osób z dzieciństwa i wzorców relacji z nimi. Obiekt wewnętrzny: zinternalizowany obraz matki/opiekuna. Jeśli wczesna relacja była bezpieczna, dziecko tworzy pozytywny obiekt wewnętrzny ('jestem kochany, świat jest bezpieczny'). Jeśli relacja była chaotyczna/odrzucająca, dorosły przenosi ten wzorzec na nowe relacje (np. oczekuje odrzucenia, testuje partnera).",
+        },
+        {
+          id: 26,
+          category: "Klasyfikacje Diagnostyczne (ICD-11)",
+          text: "Wymień pięć domen cech osobowości w modelu dymensjonalnym ICD-11. Wyjaśnij, na czym polega 'profil osobowości' w tym systemie.",
+          keywords: [
+            "ICD-11",
+            "domeny",
+            "Negatywna afektywność",
+            "Odhamowanie",
+            "Dystans",
+            "Antagonizm",
+            "Anankastyczność",
+            "profil",
+          ],
+          model:
+            "Pięć domen ICD-11: 1. Negatywna afektywność (lęk, depresyjność), 2. Odhamowanie (impulsywność, poszukiwanie wrażeń), 3. Dystans (wycofanie społeczne), 4. Antagonizm (manipulacja, egocentryzm), 5. Anankastyczność (perfekcjonizm, sztywność). Profil: zamiast 'typ borderline', opisuje się nasilenie w poszczególnych domenach (np. wysoka Negatywna afektywność + wysokie Odhamowanie + umiarkowany Antagonizm). To bardziej precyzyjne i indywidualne niż kategorie.",
+        },
+        {
+          id: 27,
+          category: "Teoria Autodeterminacji (SDT)",
+          text: "Wyjaśnij różnicę między motywacją wewnętrzną a zewnętrzną w kontekście compliance (stosowania się do zaleceń) u pacjenta z cukrzycą. Która jest skuteczniejsza długofalowo i dlaczego?",
+          keywords: [
+            "motywacja wewnętrzna",
+            "motywacja zewnętrzna",
+            "autonomia",
+            "internalizacja",
+            "compliance",
+            "adherence",
+            "SDT",
+          ],
+          model:
+            "Motywacja zewnętrzna: przestrzeganie zaleceń z powodu nacisku, nagród lub kar (np. lęk przed karą lekarza, obietnica nagrody od rodziny). Motywacja wewnętrzna: działanie z własnej woli, bo wartości są zinternalizowane (np. 'Dbam o siebie, bo chcę być zdrowy dla swoich dzieci'). Wewnętrzna jest skuteczniejsza długofalowo – nie wymaga zewnętrznej presji, jest stabilna i odporna na trudności. SDT wskazuje, że kluczem jest zaspokojenie potrzeb autonomii, kompetencji i więzi.",
+        },
+        {
+          id: 28,
+          category: "Koncepcja CBT (I Fala)",
+          text: "Wyjaśnij technikę ekspozycji i mechanizm habituacji w leczeniu zaburzeń lękowych. Podaj przykład zastosowania ekspozycji in vivo.",
+          keywords: [
+            "ekspozycja",
+            "habituacja",
+            "lęk",
+            "unikanie",
+            "wygaszanie",
+            "in vivo",
+            "fobia",
+          ],
+          model:
+            "Ekspozycja: stopniowe, kontrolowane konfrontowanie się z bodźcem wywołującym lęk bez możliwości ucieczki. Habituacja: stopniowy spadek reakcji lękowej przy powtarzanym kontakcie z bodźcem. Mechanizm: unikanie podtrzymuje lęk (warunkowanie negatywne), ekspozycja przerywa ten cykl. Przykład in vivo: pacjent z fobią społeczną stopniowo angażuje się w sytuacje społeczne (rozmowa z kasjerką → spotkanie 1:1 → wystąpienie publiczne). Lęk maleje wraz z ekspozycją.",
+        },
+        {
+          id: 29,
+          category: "Koncepcja Humanistyczna (Rogers)",
+          text: "Wymień i opisz trzy warunki terapeutyczne według Carla Rogersa, które są niezbędne do wzrostu osobowości pacjenta.",
+          keywords: [
+            "Rogers",
+            "empatia",
+            "akceptacja",
+            "autentyczność",
+            "kongruencja",
+            "pozytywny szacunek",
+            "bezwarunkowy",
+          ],
+          model:
+            "Trzy warunki Rogersa: 1. Empatia (głębokie rozumienie świata pacjenta 'od wewnątrz'), 2. Bezwarunkowa akceptacja/pozytywny szacunek (przyjmowanie pacjenta bez oceny i warunków), 3. Autentyczność/kongruencja terapeuty (bycie prawdziwym, spójność między tym, co czuje, myśli i wyraża). Te warunki tworzą bezpieczną przestrzeń, w której pacjent może eksplorować siebie i rosnąć w kierunku samorealizacji.",
+        },
+        {
+          id: 30,
+          category: "Psychoonkologia (Skala MAC)",
+          text: "Wymień pięć stylów przystosowania do choroby nowotworowej według Skali MAC. Wskaż, który styl jest najbardziej adaptacyjny i dlaczego.",
+          keywords: [
+            "MAC",
+            "duch walki",
+            "bezradność",
+            "lękowe zaabsorbowanie",
+            "stoicka akceptacja",
+            "pozytywne przewartościowanie",
+          ],
+          model:
+            "Pięć stylów MAC: 1. Duch walki (aktywne zmaganie, wiara w wyleczenie) – najbardziej adaptacyjny, 2. Pozytywne przewartościowanie (dostrzeganie nowych wartości), 3. Stoicka akceptacja (spokojne przyjęcie losu), 4. Bezradność i beznadziejność (rezygnacja, depresyjność), 5. Lękowe zaabsorbowanie (obsesyjne myślenie o chorobie, sprawdzanie objawów). Duch walki koreluje z lepszymi rokowaniami – aktywuje zasoby, redukuje stres, wspiera immunologię.",
+        },
+        {
+          id: 31,
+          category: "Koncepcja CBT (Zniekształcenia Poznawcze)",
+          text: "Wymień i opisz cztery typowe zniekształcenia poznawcze identyfikowane w CBT. Podaj przykład każdego z nich.",
+          keywords: [
+            "zniekształcenia",
+            "katastrofizowanie",
+            "myślenie czarno-białe",
+            "nadgeneralizacja",
+            "personalizacja",
+            "filtr mentalny",
+          ],
+          model:
+            "1. Katastrofizowanie: wyobrażanie najgorszego scenariusza ('Jeśli oblałem egzamin, to nigdy nic nie osiągnę'). 2. Myślenie czarno-białe: brak stopniowania ('Albo jestem perfekcyjny, albo jestem zerem'). 3. Nadgeneralizacja: jeden przypadek = reguła ('Odrzuciła mnie jedna kobieta, więc wszystkie mnie odrzucą'). 4. Personalizacja: branie odpowiedzialności za rzeczy poza kontrolą ('Kolega się wkurzył, pewnie przez mnie').",
+        },
+        {
+          id: 32,
+          category: "Paradygmat Systemowy (Bowen)",
+          text: "Wyjaśnij koncepcję 'systemu rodzinnego trzech pokoleń' według Murraya Bowena. Dlaczego w terapii systemowej analizuje się wzorce transgeneracyjne?",
+          keywords: [
+            "Bowen",
+            "trzy pokolenia",
+            "transgeneracyjne",
+            "transmisja",
+            "genogram",
+            "lojalność",
+          ],
+          model:
+            "Według Bowena, problemy rodziny nuklearnej są efektem wzorców przekazywanych przez minimum 3 pokolenia. Mechanizm transmisji: nieuświadomione scenariusze relacyjne, role rodzinne, zasady funkcjonowania są dziedziczone ('Mój dziadek pił, ojciec pił, ja też piję'). Analiza transgeneracyjna (genogram) pozwala zidentyfikować powtarzające się wzory (np. emocjonalne odcięcie, triangulacja) i przerwać je świadomie.",
+        },
+        {
+          id: 33,
+          category: "Psychologia Zdrowia (Bilans Choroby)",
+          text: "Wyjaśnij pojęcie 'spirali strat' według teorii zachowania zasobów (COR) Hobfolla w kontekście choroby przewlekłej. Podaj przykład lawinowej utraty zasobów.",
+          keywords: [
+            "spirala strat",
+            "Hobfoll",
+            "COR",
+            "zasoby",
+            "choroba przewlekła",
+            "utrata",
+          ],
+          model:
+            "Teoria COR: ludzie dążą do gromadzenia i ochrony zasobów (zdrowie, praca, relacje, pieniądze). Spirala strat: utrata jednego zasobu (zdrowie) pociąga za sobą lawinową utratę kolejnych. Przykład: diagnoza raka → utrata pracy (absencja) → utrata dochodów → napięcia w związku → izolacja społeczna → spadek poczucia wartości → depresja. Każda strata zwiększa podatność na kolejne – odwrotnie niż spirala zysków.",
+        },
+        {
+          id: 34,
+          category: "Koncepcja Psychodynamiczna (Techniki)",
+          text: "Wyjaśnij różnicę między technikami ekspresywnymi a podtrzymującymi w psychoterapii psychodynamicznej. Podaj przykłady obu typów technik i wskaż, kiedy stosuje się które.",
+          keywords: [
+            "ekspresywne",
+            "podtrzymujące",
+            "interpretacja",
+            "kontenerowanie",
+            "wgląd",
+            "stabilizacja",
+          ],
+          model:
+            "Techniki ekspresywne (wgląd): interpretacja, konfrontacja, analiza przeniesienia – cel: ujawnienie nieświadomych konfliktów. Stosowane u pacjentów z silnym ego. Techniki podtrzymujące (stabilizacja): empatyczne słuchanie, walidacja, edukacja, kontenerowanie emocji – cel: wzmocnienie ego, redukcja lęku. Stosowane w kryzysie lub u pacjentów z deficytami strukturalnymi (np. zaburzenia osobowości). Terapia często łączy oba podejścia.",
+        },
+        {
+          id: 35,
+          category: "Model Biopsychospołeczny (Engel)",
+          text: "Na czym polega krytyka modelu biomedycznego przez George'a Engela? Wymień trzy wymiary modelu biopsychospołecznego i podaj przykład ich cyrkularnej interakcji w chorobie.",
+          keywords: [
+            "Engel",
+            "biopsychospołeczny",
+            "redukcjonizm",
+            "biologiczny",
+            "psychologiczny",
+            "społeczny",
+            "holizm",
+          ],
+          model:
+            "Krytyka modelu biomedycznego: redukuje człowieka do 'maszyny', ignoruje kontekst psychospołeczny. Model BPS: 1. Biologiczny (genetyka, neurochemia), 2. Psychologiczny (osobowość, stres, przekonania), 3. Społeczny (rodzina, kultura, SES). Przykład: zawał serca – gen predysponujący (B) + WZA i stres chroniczny (P) + brak wsparcia i samotność (S) → choroba. Leczenie musi obejmować wszystkie sfery (leki + psychoterapia + interwencja środowiskowa).",
+        },
+        {
+          id: 36,
+          category: "Psychologia Zdrowia (Compliance)",
+          text: "Wyjaśnij różnicę między compliance a adherence w kontekście stosowania się do zaleceń medycznych. Która koncepcja lepiej odzwierciedla współczesne podejście do pacjenta?",
+          keywords: [
+            "compliance",
+            "adherence",
+            "posłuszeństwo",
+            "współpraca",
+            "autonomia",
+            "partnerstwo",
+          ],
+          model:
+            "Compliance: posłuszeństwo pacjenta wobec zaleceń lekarza (model patriarchalny, pacjent bierny). Adherence: świadoma współpraca pacjenta z lekarzem przy ustalaniu i realizacji planu leczenia (model partnerski, pacjent aktywny). Adherence jest lepsza – uwzględnia autonomię pacjenta, jego system wartości i preferencje. Zwiększa motywację wewnętrzną i skuteczność długofalową (zgodnie z SDT).",
+        },
+        {
+          id: 37,
+          category: "Koncepcja Systemowa (Minuchin)",
+          text: "Wyjaśnij pojęcie 'granic' w terapii strukturalnej Minuchina. Opisz trzy typy granic rodzinnych i ich konsekwencje dla funkcjonowania rodziny.",
+          keywords: [
+            "Minuchin",
+            "granice",
+            "sztywne",
+            "rozmazane",
+            "elastyczne",
+            "podsystem",
+            "struktura",
+          ],
+          model:
+            "Granice to niewidzialne linie definiujące podsystemy w rodzinie (rodzice, dzieci, rodzeństwo). Trzy typy: 1. Elastyczne (klarowne, ale przepuszczalne) – zdrowe, 2. Sztywne (nieprzepuszczalne, dystans emocjonalny) → rodzina rozłączona, izolacja, 3. Rozmazane (brak granic, symbiotyczność) → rodzina uwikłana, brak autonomii. Minuchin restrukturyzuje granice w terapii (np. wzmacnia granicę między rodzicami a dzieckiem w przypadku parentyfikacji).",
+        },
+        {
+          id: 38,
+          category: "Podstawy Biologiczne (Neurotransmitery)",
+          text: "Wyjaśnij rolę serotoniny w regulacji nastroju i snu. Opisz mechanizm działania SSRI (selektywne inhibitory wychwytu zwrotnego serotoniny) w leczeniu depresji.",
+          keywords: [
+            "serotonina",
+            "5-HT",
+            "nastrój",
+            "sen",
+            "SSRI",
+            "wychwyt zwrotny",
+            "synaptyczny",
+          ],
+          model:
+            "Serotonina (5-HT) reguluje nastrój, sen, apetyt, impulsywność. W depresji obserwuje się jej niedobór w szczelinie synaptycznej. SSRI (np. fluoksetyna, sertralina) blokują wychwyt zwrotny serotoniny przez neuron presynaptyczny → więcej 5-HT dostępnej w synapsie → poprawa przekazywania sygnału → redukcja objawów depresji. Efekt kliniczny: po 2-4 tygodniach (czas na neuroplastyczność).",
+        },
+        {
+          id: 39,
+          category: "Psychologia Zdrowia (Wtórne Zyski)",
+          text: "Czym są 'wtórne zyski z choroby'? Podaj trzy przykłady wtórnych zysków i wyjaśnij, dlaczego mogą one paradoksalnie podtrzymywać objawy.",
+          keywords: [
+            "wtórne zyski",
+            "korzyści",
+            "zwolnienie z obowiązków",
+            "uwaga",
+            "opieka",
+            "renta",
+            "podtrzymywanie",
+          ],
+          model:
+            "Wtórne zyski to nieświadome korzyści płynące z bycia chorym: 1. Zwolnienie z trudnych obowiązków (praca, szkoła), 2. Zwiększona uwaga i opieka od bliskich, 3. Unikanie konfrontacji z problemami. Paradoks: mimo świadomego pragnienia zdrowia, nieświadome zyski mogą sabotować wyzdrowienie (np. pacjent 'zapomina' brać leków, bo wtedy mąż poświęca mu więcej czasu). Ważne: to mechanizm nieświadomy, nie symulacja.",
+        },
+        {
+          id: 40,
+          category: "Diagnoza Kliniczna (DSM-5 vs ICD-11)",
+          text: "Wymień trzy główne różnice między systemem klasyfikacyjnym DSM-5 a ICD-11. Który system jest stosowany w polskiej służbie zdrowia i dlaczego?",
+          keywords: [
+            "DSM-5",
+            "ICD-11",
+            "kategorialny",
+            "dymensjonalny",
+            "WHO",
+            "APA",
+            "różnice",
+          ],
+          model:
+            "Różnice: 1. Pochodzenie: DSM-5 (American Psychiatric Association), ICD-11 (WHO – międzynarodowy). 2. Zaburzenia osobowości: DSM-5 kategorialny, ICD-11 dymensjonalny (domeny cech). 3. Struktura: DSM bardziej szczegółowy w kryteriach, ICD prostszy i bardziej użyteczny klinicznie. W Polsce obowiązuje ICD-11 (WHO) – wymóg systemu ubezpieczeń zdrowotnych (NFZ). DSM używany głównie w badaniach i psychoterapii.",
+        },
+        {
+          id: 41,
+          category: "Koncepcja Humanistyczna (Maslow)",
+          text: "Opisz hierarchię potrzeb Maslowa. Wyjaśnij, dlaczego w psychoterapii humanistycznej dąży się do zaspokojenia potrzeb niższych przed realizacją potrzeby samorealizacji.",
+          keywords: [
+            "Maslow",
+            "hierarchia potrzeb",
+            "fizjologiczne",
+            "bezpieczeństwo",
+            "przynależność",
+            "szacunek",
+            "samorealizacja",
+          ],
+          model:
+            "Hierarchia Maslowa (od podstawy): 1. Fizjologiczne (jedzenie, sen), 2. Bezpieczeństwa (stabilność, ochrona), 3. Przynależności i miłości (relacje), 4. Szacunku (uznanie, kompetencje), 5. Samorealizacji (rozwój potencjału). Zasada: potrzeby niższe muszą być zaspokojone, by człowiek mógł dążyć do wyższych. Przykład terapeutyczny: pacjent bez dachu nad głową (1) nie może pracować nad samorealizacją (5) – najpierw trzeba zapewnić bezpieczeństwo socjalne.",
+        },
+        {
+          id: 42,
+          category: "Model Salutogenetyczny (GRR)",
+          text: "Czym są 'Generalized Resistance Resources' (GRR) w modelu salutogenetycznym Antonovsky'ego? Wymień cztery kategorie GRR i podaj przykłady każdej.",
+          keywords: [
+            "GRR",
+            "zasoby oporu",
+            "Antonovsky",
+            "materialne",
+            "poznawcze",
+            "społeczne",
+            "kulturowe",
+          ],
+          model:
+            "GRR to zasoby, które pomagają radzić sobie ze stresorami i utrzymywać zdrowie: 1. Materialne (pieniądze, mieszkanie), 2. Poznawcze (inteligencja, wiedza, umiejętności), 3. Społeczne (wsparcie rodziny, przyjaciół, sieć kontaktów), 4. Kulturowe i wartości (wiara, tradycje dające sens). Wysokie GRR → wyższe SOC → lepsze radzenie sobie → utrzymanie na biegunie 'health-ease' w kontinuum zdrowia.",
+        },
+        {
+          id: 43,
+          category: "Podstawy Biologiczne (Farmakoterapia)",
+          text: "Wyjaśnij różnicę między lekami przeciwpsychotycznymi I generacji (typowymi) a II generacji (atypowymi). Na jakie receptory działają i jakie mają główne skutki uboczne?",
+          keywords: [
+            "przeciwpsychotyczne",
+            "typowe",
+            "atypowe",
+            "dopamina",
+            "serotonina",
+            "objawy EPS",
+            "metaboliczne",
+          ],
+          model:
+            "I generacji (typowe, np. haloperidol): blokują receptory D2 dopaminy → redukcja objawów wytwórczych (halucynacje, urojenia). Skutki uboczne: objawy EPS (parkinsonizm, dystonia, akathisia). II generacji (atypowe, np. olanzapina, risperidon): blokują D2 + receptory 5-HT2 serotoniny → działają na objawy wytwórcze + negatywne, mniej EPS. Skutki uboczne: przyrost masy ciała, zaburzenia metaboliczne (cukrzyca, hiperlipidemia).",
+        },
+        {
+          id: 44,
+          category: "Koncepcja CBT (Behawioryzm)",
+          text: "Wyjaśnij różnicę między warunkowaniem klasycznym (Pawłow) a warunkowaniem instrumentalnym/sprawczym (Skinner). Podaj po jednym przykładzie klinicznym dla każdego typu.",
+          keywords: [
+            "warunkowanie klasyczne",
+            "warunkowanie sprawcze",
+            "Pawłow",
+            "Skinner",
+            "wzmocnienie",
+            "fobia",
+          ],
+          model:
+            "Warunkowanie klasyczne: skojarzenie bodźca neutralnego z bezwarunkowym → reakcja warunkowa. Przykład: pacjent (Albert) boi się białych szczurów, bo kiedyś przy ich widoku usłyszał głośny huk (fobia). Warunkowanie sprawcze: zachowanie wzmacniane lub karane przez konsekwencje. Przykład: unikanie sytuacji społecznych (zachowanie) → spadek lęku (wzmocnienie negatywne) → utrwalenie fobii społecznej. CBT używa obu mechanizmów (ekspozycja + zarządzanie wzmocnieniami).",
+        },
+        {
+          id: 45,
+          category: "Paradygmat Systemowy (Triangulacja)",
+          text: "Wyjaśnij pojęcie 'triangulacji' w terapii systemowej. Podaj przykład triangulacji w rodzinie i opisz jej funkcję dla systemu.",
+          keywords: [
+            "triangulacja",
+            "trójkąt",
+            "konflikt",
+            "odwrócenie uwagi",
+            "stabilizacja",
+            "dziecko",
+          ],
+          model:
+            "Triangulacja: włączanie trzeciej osoby (często dziecka) do konfliktu dwuosobowego w celu rozładowania napięcia. Przykład: rodzice w konflikcie małżeńskim przestają rozmawiać ze sobą, ale oboje zaczynają martwić się zachowaniem syna (wagaruje). Konflikt małżeński znika z pola widzenia, uwaga skupia się na dziecku. Funkcja: odwrócenie uwagi od prawdziwego problemu, unikanie bolesnej konfrontacji, stabilizacja systemu. Dziecko staje się pacjentem identyfikowanym.",
+        },
+        {
+          id: 46,
+          category: "Psychoonkologia (Mechanizmy Obronne)",
+          text: "Wyjaśnij, kiedy zaprzeczanie (mechanizm obronny) jest adaptacyjne, a kiedy dezadaptacyjne w procesie radzenia sobie z chorobą nowotworową.",
+          keywords: [
+            "zaprzeczanie",
+            "obrona",
+            "adaptacyjne",
+            "dezadaptacyjne",
+            "kancerofobia",
+            "opóźnienie",
+            "szok",
+          ],
+          model:
+            "Zaprzeczanie adaptacyjne: w ostrej fazie diagnozy (szok) chroni przed zalaniem przez lęk, pozwala stopniowo 'dawkować' trudną prawdę ('bufor bezpieczeństwa'). U pacjentów terminalnych podtrzymuje nadzieję. Zaprzeczanie dezadaptacyjne: prowadzi do unikania badań, opóźnienia diagnozy (kancerofobia – 'Jeśli nie pójdę do lekarza, to nie będzie raka'), non-compliance (niebranie leków, bo 'nie jestem chory'). Klucz: kontekst i czas trwania.",
+        },
+        {
+          id: 47,
+          category: "Relacja Terapeutyczna (Przymierze)",
+          text: "Czym jest 'przymierze terapeutyczne' (working alliance) i dlaczego jest uważane za jeden z najsilniejszych predyktorów skuteczności terapii? Wymień trzy komponenty przymierza.",
+          keywords: [
+            "przymierze terapeutyczne",
+            "working alliance",
+            "cel",
+            "zadanie",
+            "więź",
+            "Bordin",
+            "skuteczność",
+          ],
+          model:
+            "Przymierze terapeutyczne (Bordin) to jakość współpracy między terapeutą a pacjentem. Składa się z: 1. Uzgodnionych celów (co chcemy osiągnąć), 2. Uzgodnionych zadań (jak to osiągniemy – metody), 3. Więzi emocjonalnej (zaufanie, wzajemny szacunek). Silne przymierze przewiduje skuteczność terapii niezależnie od nurtu teoretycznego. Brak przymierza → przedwczesne zakończenie terapii, brak efektów.",
+        },
+        {
+          id: 48,
+          category: "Model Salutogenetyczny (Heterostaza)",
+          text: "Wyjaśnij różnicę między homeostazą a heterostazą w kontekście modelu salutogenetycznego. Który mechanizm jest bardziej zgodny z założeniami Antonovsky'ego i dlaczego?",
+          keywords: [
+            "homeostaza",
+            "heterostaza",
+            "równowaga",
+            "rozwój",
+            "adaptacja",
+            "Antonovsky",
+            "salutogeneza",
+          ],
+          model:
+            "Homeostaza: dążenie do stałej równowagi, powrót do punktu wyjścia po stresie (model patogenetyczny – cel: usunięcie stresora). Heterostaza: aktywna adaptacja poprzez rozwój i zmianę – człowiek nie wraca do 'poprzedniego stanu', ale rośnie dzięki radzeniu sobie ze stresem. Model salutogenetyczny preferuje heterostazę – stresory są nieodłączną częścią życia, zdrowie to umiejętność adaptacji i rozwoju, a nie brak napięcia.",
+        },
+
+        // ===== NOWE PYTANIA 49-83 (FINAŁ - 35 PYTAŃ) =====
+
+        {
+          id: 49,
+          category: "Podstawy Biologiczne (Benzodiazepiny)",
+          text: "Wyjaśnij mechanizm działania benzodiazepin w leczeniu zaburzeń lękowych. Wymień dwie główne korzyści i dwa główne ryzyka długotrwałego stosowania tej grupy leków.",
+          keywords: [
+            "benzodiazepiny",
+            "GABA",
+            "lęk",
+            "uzależnienie",
+            "tolerancja",
+            "receptory",
+          ],
+          model:
+            "Benzodiazepiny (np. diazepam, alprazolam) potencjują działanie GABA (główny neuroprzekaźnik hamujący) poprzez allosteryczne wiązanie z receptorami GABA-A → wzmożenie hamowania neuronalnego → redukcja lęku, efekt uspokajający i nasenny. Korzyści: szybkie działanie (15-30 min), skuteczność w ostrym lęku. Ryzyka: 1. Uzależnienie fizyczne i psychiczne (już po 2-4 tygodniach), 2. Tolerancja (potrzeba wyższych dawek), objawy odstawienia (rebound anxiety).",
+        },
+        {
+          id: 50,
+          category: "Paradygmat Systemowy (Model Komunikacyjny)",
+          text: "Wyjaśnij zasadę 'double bind' (podwójnego wiązania) według Batesona. Podaj przykład komunikatu podwójnie wiążącego i opisz jego wpływ na odbiorcę.",
+          keywords: [
+            "double bind",
+            "Bateson",
+            "sprzeczność",
+            "komunikacja",
+            "schizofrenia",
+            "paradoks",
+          ],
+          model:
+            "Double bind (Bateson): sytuacja, w której osoba otrzymuje dwa sprzeczne komunikaty na różnych poziomach (werbalny vs niewerbalny) i nie może wygrać – każda reakcja jest 'zła'. Przykład: matka mówi 'Kocham cię' (werbalnie), ale odsuwa się i marszczy brwi (niewerbalnie). Dziecko w sytuacji bez wyjścia → lęk, niemożność zaufania komunikacji → według Batesona predyspozycja do schizofrenii (hipoteza kontrowersyjna, ale model komunikacyjny ważny w terapii rodzin).",
+        },
+        {
+          id: 51,
+          category: "Psychologia Zdrowia (Locus of Control)",
+          text: "Wyjaśnij różnicę między wewnętrznym a zewnętrznym umiejscowieniem kontroli (locus of control) w kontekście zdrowia. Który typ LOC wiąże się z lepszymi zachowaniami zdrowotnymi i dlaczego?",
+          keywords: [
+            "locus of control",
+            "wewnętrzny",
+            "zewnętrzny",
+            "Rotter",
+            "zdrowie",
+            "kontrola",
+          ],
+          model:
+            "Wewnętrzny LOC: przekonanie, że zdrowie zależy od własnych działań ('Jeśli będę ćwiczyć i zdrowo jeść, będę zdrowy'). Zewnętrzny LOC: zdrowie zależy od czynników zewnętrznych – losu, lekarzy, genów ('Nie ma znaczenia, co robię, i tak mogę zachorować'). Wewnętrzny LOC → lepsze zachowania zdrowotne (profilaktyka, compliance), większa motywacja do zmian. Zewnętrzny LOC → bierność, learned helplessness, gorsze rokowania.",
+        },
+        {
+          id: 52,
+          category: "Diagnoza Kliniczna (Komorbidność)",
+          text: "Czym jest komorbidność w diagnostyce klinicznej? Podaj przykład częstej komorbidności i wyjaśnij, dlaczego jej identyfikacja jest kluczowa dla planu leczenia.",
+          keywords: [
+            "komorbidność",
+            "współwystępowanie",
+            "wielodiagnoza",
+            "depresja",
+            "lęk",
+            "plan leczenia",
+          ],
+          model:
+            "Komorbidność: współwystępowanie dwóch lub więcej zaburzeń psychicznych u tej samej osoby w tym samym czasie. Przykład: depresja + zaburzenie lękowe uogólnione (GAD) – jedna z najczęstszych komorbidności. Identyfikacja kluczowa, bo: 1. Wpływa na dobór leczenia (SSRI skuteczne w obu), 2. Gorsze rokowania przy nierozpoznaniu (dłuższy czas terapii), 3. Ryzyko samobójstwa wyższe przy komorbidności.",
+        },
+        {
+          id: 53,
+          category: "Koncepcja CBT (Dwuczynnikowa Teoria)",
+          text: "Opisz dwuczynnikową teorię uczenia się Mowrera w wyjaśnianiu zaburzeń lękowych. Jak łączy ona warunkowanie klasyczne i sprawcze?",
+          keywords: [
+            "Mowrer",
+            "warunkowanie klasyczne",
+            "warunkowanie sprawcze",
+            "fobia",
+            "unikanie",
+            "wzmocnienie negatywne",
+          ],
+          model:
+            "Dwuczynnikowa teoria Mowrera: 1. FAZA 1 (nabywanie lęku): warunkowanie klasyczne – neutralny bodziec (pies) + traumatyczne doświadczenie (ugryzienie) → lęk przed psami. 2. FAZA 2 (podtrzymywanie lęku): warunkowanie sprawcze – unikanie psów → spadek lęku (wzmocnienie negatywne) → utrwalenie fobii. Lęk nie wygasa, bo pacjent nigdy nie konfrontuje się z bodźcem. Terapia: ekspozycja przerywa cykl unikania.",
+        },
+        {
+          id: 54,
+          category: "Psychologia Zdrowia (Wzór Zachowania B)",
+          text: "Scharakteryzuj Wzór Zachowania B (WZB). Wyjaśnij, dlaczego osoby z WZB mogą mieć lepsze zdrowie sercowo-naczyniowe niż osoby z WZA.",
+          keywords: [
+            "WZB",
+            "spokój",
+            "relaks",
+            "niski stres",
+            "WZA",
+            "kardioprotekcja",
+          ],
+          model:
+            "WZB charakteryzuje się: spokojem, niskim poziomem rywalizacji, brakiem pośpiechu, tolerancją dla frustracji, zdolnością do relaksu. Osoby z WZB mają niski poziom chronicznego stresu → niższe kortyzol i katecholaminy → mniejsze obciążenie układu sercowo-naczyniowego → niższe ryzyko zawału. W przeciwieństwie do WZA (wrogość, pośpiech) → chroniczna aktywacja układu sympatycznego → nadciśnienie, miażdżyca.",
+        },
+        {
+          id: 55,
+          category: "Koncepcja Psychodynamiczna (Struktura Osobowości Freuda)",
+          text: "Opisz trójczłonowy model struktury osobowości według Freuda (id, ego, superego). Wyjaśnij, jak konflikty między tymi instancjami prowadzą do lęku i uruchomienia mechanizmów obronnych.",
+          keywords: [
+            "id",
+            "ego",
+            "superego",
+            "Freud",
+            "popędy",
+            "rzeczywistość",
+            "normy",
+            "konflikt",
+          ],
+          model:
+            "Id (popędy): nieświadome, działa według zasady przyjemności, domaga się natychmiastowego zaspokojenia (energia libidinalna i agresywna). Ego (ja): mediator między id, superego i rzeczywistością, działa według zasady rzeczywistości. Superego (superja): zinternalizowane normy społeczne, sumienie, ideały. Konflikt: id chce (np. seks, agresja) → superego zabrania → ego musi znaleźć kompromis. Napięcie/lęk → mechanizmy obronne (wyparcie, sublimacja) chronią ego.",
+        },
+        {
+          id: 56,
+          category: "Psychologia Zdrowia (Regulacja Emocji)",
+          text: "Wymień trzy strategie regulacji emocji w chorobie: ekspresja, wzbudzanie pozytywów, tłumienie. Która jest najbardziej adaptacyjna i dlaczego?",
+          keywords: [
+            "regulacja emocji",
+            "ekspresja",
+            "pozytywne emocje",
+            "tłumienie",
+            "adaptacja",
+            "zdrowie",
+          ],
+          model:
+            "1. Ekspresja emocji (wentylowanie, płacz, rozmowa): generalnie adaptacyjna – hamuje rozwój choroby, zmniejsza śmiertelność (onkologia). Umiarkowana ekspresja jest pożądana. 2. Wzbudzanie emocji pozytywnych (wdzięczność, humor): buduje zasoby, wspiera odporność. 3. Tłumienie emocji (WZC): dezadaptacyjne – ryzyko chorób somatycznych, immunosupresja. Najlepsza: kombinacja umiarkowanej ekspresji + aktywne budowanie pozytywów.",
+        },
+        {
+          id: 57,
+          category: "Paradygmat Systemowy (Perspektywa Narracyjna)",
+          text: "Na czym polega terapia narracyjna w podejściu systemowym? Wyjaśnij pojęcie 'eksternalizacji problemu' i podaj przykład.",
+          keywords: [
+            "terapia narracyjna",
+            "eksternalizacja",
+            "opowieść",
+            "Michael White",
+            "tożsamość",
+            "redefinicja",
+          ],
+          model:
+            "Terapia narracyjna (White, Epston): problemy to opowieści, które rodzina/osoba tworzy o sobie. Można je przepisać. Eksternalizacja: oddzielenie problemu od osoby – problem nie jest częścią tożsamości, lecz 'zewnętrznym wrogiem'. Przykład: zamiast 'Jestem lękowy' → 'Lęk próbuje mnie kontrolować'. To daje dystans i sprawczość ('Jak możemy pokonać Lęk?'). Redukuje wstyd, otwiera na alternatywne narracje ('historie oporu').",
+        },
+        {
+          id: 58,
+          category: "Podstawy Biologiczne (Stabilizatory Nastroju)",
+          text: "Wyjaśnij, czym są stabilizatory nastroju i w jakich zaburzeniach są stosowane. Podaj przykład leku i opisz jego mechanizm działania.",
+          keywords: [
+            "stabilizatory nastroju",
+            "lit",
+            "zaburzenia afektywne dwubiegunowe",
+            "mania",
+            "depresja",
+            "neuroprotekcja",
+          ],
+          model:
+            "Stabilizatory nastroju (mood stabilizers): leki zapobiegające wahaniom nastroju (epizody maniakalne i depresyjne) w zaburzeniach afektywnych dwubiegunowych. Przykład: Lit (sól litu) – 'złoty standard'. Mechanizm: modulacja aktywności neuronalnej (wpływ na sygnalizację wewnątrzkomórkową, neuroprotekcja), stabilizuje błony komórkowe, hamuje uwalnianie dopaminy i noradrenaliny. Skuteczny w manii i profilaktyce nawrotów. Skutki uboczne: wąskie okno terapeutyczne (toksyczność), trzęsienie rąk, wpływ na tarczycę.",
+        },
+        {
+          id: 59,
+          category: "Psychologia Zdrowia (Profilaktyka WHO - Onkologia)",
+          text: "Wymień sześć głównych zaleceń Europejskiego Kodeksu Walki z Rakiem (WHO) dotyczących profilaktyki nowotworowej. Wskaż, które zachowanie ma największy wpływ na redukcję ryzyka.",
+          keywords: [
+            "WHO",
+            "profilaktyka",
+            "nowotwory",
+            "tytoń",
+            "dieta",
+            "alkohol",
+            "aktywność",
+            "słońce",
+          ],
+          model:
+            "Zalecenia WHO: 1. Niepalenie tytoniu (całkowita rezygnacja) – największy wpływ na redukcję ryzyka (30% wszystkich nowotworów), 2. Utrzymywanie prawidłowej masy ciała, 3. Aktywność fizyczna (ograniczenie siedzącego trybu), 4. Zdrowa dieta (warzywa, owoce, zboża; ograniczenie czerwonego mięsa i przetworów), 5. Ograniczenie alkoholu (każda dawka zwiększa ryzyko), 6. Ochrona przed słońcem (profilaktyka czerniaka).",
+        },
+        {
+          id: 60,
+          category: "Diagnoza Kliniczna (Dziecko vs Dorosły)",
+          text: "Wymień trzy kluczowe różnice w diagnozie psychologicznej dzieci i dorosłych. Dlaczego u dzieci konieczna jest wiedza o normach rozwojowych?",
+          keywords: [
+            "diagnoza dzieci",
+            "normy rozwojowe",
+            "zabawa",
+            "rodzice",
+            "plastyczność",
+            "kontekst",
+          ],
+          model:
+            "Różnice: 1. Rozwój poznawczy: dziecko myśli konkretnie, nie abstrakcyjnie – trzeba dostosować metody (zabawa, rysunek zamiast wywiadu). 2. Motywacja: zewnętrzna (rodzice przyprowadzają), nie wewnętrzna – dziecko często nie wie, po co przyszło. 3. Zależność od systemu: objawy dziecka często są wyrazem dysfunkcji rodziny (konieczna diagnoza systemowa). Normy rozwojowe kluczowe, bo zachowanie 'patologiczne' u dorosłego może być normą rozwojową u dziecka (np. lęk separacyjny u 2-latka).",
+        },
+        {
+          id: 61,
+          category: "Teoria Autodeterminacji (SDT w Praktyce)",
+          text: "Jak lekarz/psycholog może wspierać potrzebę autonomii pacjenta z cukrzycą zgodnie z teorią SDT? Podaj trzy konkretne strategie komunikacyjne.",
+          keywords: [
+            "SDT",
+            "autonomia",
+            "wybór",
+            "partnerstwo",
+            "motywacja wewnętrzna",
+            "cukrzyca",
+          ],
+          model:
+            "Strategie wspierające autonomię: 1. Dawanie wyboru: 'Czy wolisz zacząć od zmiany diety, czy od aktywności fizycznej?' (zamiast narzucać). 2. Rozpoznawanie perspektywy pacjenta: 'Rozumiem, że trudno ci rezygnować z deserów. Co jest dla ciebie najtrudniejsze?' (empatia, nie osądzanie). 3. Wspólne ustalanie celów: 'Jaki realistyczny cel możemy razem wyznaczyć na ten miesiąc?' (partnerstwo, nie dyktowanie). Efekt: pacjent internalizuje wartości → motywacja wewnętrzna → lepsze compliance.",
+        },
+        {
+          id: 62,
+          category:
+            "Koncepcja Psychodynamiczna (Freud - Stadia Psychoseksualne)",
+          text: "Wymień pięć stadiów rozwoju psychoseksualnego według Freuda. Wyjaśnij konsekwencje fiksacji w stadium analnym.",
+          keywords: [
+            "Freud",
+            "stadia psychoseksualne",
+            "oralne",
+            "analne",
+            "falliczne",
+            "latencja",
+            "genitalne",
+            "fiksacja",
+          ],
+          model:
+            "Pięć stadiów: 1. Oralne (0-1,5 roku), 2. Analne (1,5-3 lata), 3. Falliczne (3-6 lat), 4. Latencja (6-12 lat), 5. Genitalne (od pubertacji). Fiksacja w stadium analnym: jeśli toilet training był zbyt surowy/chaotyczny → obsesyjno-kompulsywna osobowość dorosłego (sztywność, perfekcjonizm, potrzeba kontroli) LUB przeciwnie – brak dyscypliny, bałagan. Stadium analne dotyczy kontroli zwieraczy = metafora kontroli impulsu.",
+        },
+        {
+          id: 63,
+          category: "Psychologia Zdrowia (Stygmatyzacja)",
+          text: "Wyjaśnij pojęcie stygmatyzacji w kontekście chorób przewlekłych (np. HIV, chorób psychicznych). Jakie są konsekwencje stygmatyzacji dla zdrowia pacjenta?",
+          keywords: [
+            "stygmatyzacja",
+            "piętno",
+            "dyskryminacja",
+            "izolacja",
+            "HIV",
+            "choroba psychiczna",
+            "unikanie leczenia",
+          ],
+          model:
+            "Stygmatyzacja: społeczne napiętnowanie ze względu na chorobę, prowadzące do dyskryminacji i wykluczenia. Konsekwencje: 1. Unikanie leczenia (lęk przed ujawnieniem diagnozy, opóźnienie pomocy), 2. Izolacja społeczna (utrata wsparcia, samotność), 3. Internalizacja piętna (wstyd, obniżona samoocena, depresja), 4. Gorsze compliance (brak ujawniania choroby lekarzom). Przykład: osoby z HIV unikają testowania z lęku przed stygmatem → późna diagnoza → gorsze rokowania.",
+        },
+        {
+          id: 64,
+          category: "Koncepcja CBT (Restrukturyzacja Poznawcza)",
+          text: "Na czym polega technika restrukturyzacji poznawczej w CBT? Podaj przykład sekwencji pytań sokracyjskich prowadzących do zmiany irracjonalnego przekonania.",
+          keywords: [
+            "restrukturyzacja",
+            "pytania sokracyjskie",
+            "dowody",
+            "alternatywy",
+            "irracjonalne przekonania",
+            "CBT",
+          ],
+          model:
+            "Restrukturyzacja: identyfikacja i zmiana nieadaptacyjnych myśli. Pytania sokracyjskie: 1. 'Jakie masz dowody NA to przekonanie?' ('Wszyscy mnie nienawidzą' – kto konkretnie?). 2. 'Jakie masz dowody PRZECIW?' (Ktoś się uśmiechnął, kolega zaprosił na kawę). 3. 'Jaka jest alternatywna interpretacja?' (Może ta osoba miała zły dzień, nie chodzi o mnie). 4. 'Jaki jest najgorszy/najlepszy/najbardziej realistyczny scenariusz?' Cel: pacjent sam dochodzi do bardziej zrównoważonej myśli.",
+        },
+        {
+          id: 65,
+          category: "Podstawy Biologiczne (Leki Przeciwdepresyjne - SNRI)",
+          text: "Wyjaśnij mechanizm działania leków SNRI (inhibitory wychwytu serotoniny i noradrenaliny). W czym różnią się od SSRI i kiedy są preferowane?",
+          keywords: [
+            "SNRI",
+            "serotonina",
+            "noradrenalina",
+            "wenlafaksyna",
+            "duloksetyna",
+            "depresja",
+            "ból",
+          ],
+          model:
+            "SNRI (np. wenlafaksyna, duloksetyna): blokują wychwyt zwrotny serotoniny (5-HT) + noradrenaliny (NA) → zwiększenie stężenia obu w synapsie. Różnica od SSRI: dodanie NA działa na objawy somatyczne depresji (zmęczenie, brak energii, ból) + lepsze w depresji z komponentem lękowym. Preferowane: depresja z silnym elementem somatycznym, przewlekły ból neuropatyczny, fibromialgię. Skutki uboczne: wzrost ciśnienia (NA), nudności.",
+        },
+        {
+          id: 66,
+          category: "Psychologia Zdrowia (Rola Rodziny w Chorobie)",
+          text: "Wyjaśnij pojęcie 'pacjenta rodzinnego' i opisz dwie funkcje, jakie rodzina może pełnić w procesie radzenia sobie z chorobą przewlekłą (funkcja wspierająca vs. destrukcyjna).",
+          keywords: [
+            "pacjent rodzinny",
+            "wsparcie",
+            "destrukcyjna",
+            "nadopiekuńczość",
+            "współuzależnienie",
+            "choroba przewlekła",
+          ],
+          model:
+            "Pacjent rodzinny: koncepcja, że choroba dotyczy całej rodziny, nie tylko jednostki – wszyscy są 'chorzy' emocjonalnie/systemowo. Funkcja wspierająca: emocjonalne wsparcie, pomoc instrumentalna (gotowanie, transport), motywacja do leczenia. Funkcja destrukcyjna: nadopiekuńczość (utrwalanie bezradności pacjenta), współuzależnienie (np. rodzina 'włącza się' w alkoholizm, umożliwiając picie), krytyka/wykluczenie (pogorszenie stanu psychicznego pacjenta).",
+        },
+        {
+          id: 67,
+          category: "Typy Pomocy Psychologicznej",
+          text: "Wyjaśnij różnicę między psychoterapią a poradnictwem psychologicznym. Podaj przykład problemu, który kwalifikuje się do poradnictwa, i problemu wymagającego psychoterapii.",
+          keywords: [
+            "psychoterapia",
+            "poradnictwo",
+            "różnice",
+            "kryzys",
+            "zaburzenie",
+            "krótkoterminowe",
+          ],
+          model:
+            "Poradnictwo psychologiczne: krótkoterminowe (kilka sesji), doradcze, edukacyjne, skupione na konkretnym problemie/kryzysie. Klient funkcjonuje dobrze, potrzebuje wsparcia w trudnej sytuacji. Przykład: poradnictwo kariery, porady przedślubne, radzenie sobie z żałobą. Psychoterapia: długoterminowa, głęboka praca nad zaburzeniami, zmiana struktur osobowości/schematów. Przykład: terapia depresji, zaburzeń lękowych, traumy. Różnica kluczowa: głębokość i czas trwania interwencji.",
+        },
+        {
+          id: 68,
+          category: "Koncepcja Humanistyczna (Bugental)",
+          text: "Wymień pięć założeń psychologii humanistycznej według Bugentala. Wyjaśnij, na czym polega holistyczne podejście do człowieka w tym nurcie.",
+          keywords: [
+            "Bugental",
+            "psychologia humanistyczna",
+            "holistyczne",
+            "wybór",
+            "intencjonalność",
+            "wartości",
+            "całość",
+          ],
+          model:
+            "Pięć założeń Bugentala: 1. Człowiek jest więcej niż sumą części (holizm), 2. Egzystuje w kontekście relacji z innymi, 3. Jest świadomy i świadomy bycia świadomym (refleksyjność), 4. Ma zdolność wyboru (wolność i odpowiedzialność), 5. Jest intencjonalny, dąży do celów, poszukuje sensu i wartości. Holistyczne podejście: nie redukujemy człowieka do objawów, popędów czy zachowań – patrzymy na całość doświadczenia, kontekst egzystencjalny, poszukiwanie sensu.",
+        },
+        {
+          id: 69,
+          category: "Psychologia Zdrowia (Edukacja Zdrowotna)",
+          text: "Wymień trzy kluczowe zasady skutecznej edukacji zdrowotnej pacjenta. Dlaczego samo przekazanie informacji często nie wystarcza do zmiany zachowań?",
+          keywords: [
+            "edukacja zdrowotna",
+            "dostosowanie",
+            "motywacja",
+            "praktyka",
+            "zmiana zachowania",
+            "wiedza",
+          ],
+          model:
+            "Zasady skutecznej edukacji: 1. Dostosowanie do poziomu pacjenta (język zrozumiały, konkretny, wizualizacje), 2. Budowanie motywacji (nie tylko straszenie, ale wzmacnianie poczucia sprawstwa), 3. Trening umiejętności (praktyczne ćwiczenia, nie tylko teoria – np. jak mierzyć cukier). Samo przekazanie informacji nie wystarcza, bo: wiedza ≠ zmiana zachowania. Potrzebne: motywacja wewnętrzna (SDT), poczucie kontroli, wsparcie społeczne, usunięcie barier środowiskowych.",
+        },
+        {
+          id: 70,
+          category: "Diagnoza Kliniczna (Techniki Wywiadu)",
+          text: "Wymień i opisz trzy rodzaje technik komunikacyjnych w wywiadzie klinicznym: podtrzymujące, porządkujące, konfrontujące. Podaj przykład każdej.",
+          keywords: [
+            "techniki wywiadu",
+            "podtrzymujące",
+            "porządkujące",
+            "konfrontujące",
+            "empatia",
+            "klaryfikacja",
+            "interpretacja",
+          ],
+          model:
+            "1. Techniki podtrzymujące: parafrazowanie, akceptacja, milczenie – budują relację, dają pacjentowi poczucie bycia wysłuchanym. Przykład: 'Rozumiem, że to dla ciebie bardzo trudne'. 2. Techniki porządkujące: klaryfikacja, podsumowanie – strukturyzują chaos, wyjaśniają. Przykład: 'Rozumiem dobrze, że najpierw czułeś lęk, a potem przyszła złość?' 3. Techniki konfrontujące: interpretacja, wyrażanie wątpliwości – prowokują do głębszej refleksji. Przykład: 'Mówisz, że wszystko jest w porządku, ale widzę łzy w twoich oczach'.",
+        },
+        {
+          id: 71,
+          category: "Wzrost Potraumatyczny (PTG)",
+          text: "Wyjaśnij pojęcie wzrostu potraumatycznego (PTG). Wymień trzy obszary wzrostu po traumie według teorii Tedeschiego i Calhouna.",
+          keywords: [
+            "PTG",
+            "wzrost potraumatyczny",
+            "trauma",
+            "Tedeschi",
+            "Calhoun",
+            "percepcja siebie",
+            "relacje",
+            "filozofia życia",
+          ],
+          model:
+            "PTG (Post-Traumatic Growth): pozytywne zmiany psychologiczne, które mogą wystąpić w wyniku zmagania się z traumatycznym wydarzeniem (nie powrót do stanu sprzed, ale rozwój). Trzy obszary wzrostu: 1. Zmiana percepcji siebie ('Jestem silniejszy, niż myślałem'), 2. Pogłębienie relacji (większa bliskość, empatia, docenianie bliskich), 3. Zmiana filozofii życia (nowe priorytety, docenianie życia, duchowość). Warunek: bezpieczne środowisko do przetworzenia traumy.",
+        },
+        {
+          id: 72,
+          category: "Koncepcja Systemowa (Model Strategiczny - Haley)",
+          text: "Na czym polega terapia strategiczna Jaya Haleya? Wyjaśnij, czym są 'paradoksalne interwencje' i podaj przykład.",
+          keywords: [
+            "Haley",
+            "terapia strategiczna",
+            "paradoks",
+            "interwencja",
+            "zmiana",
+            "opór",
+          ],
+          model:
+            "Terapia strategiczna (Haley): krótkoterminowa, skoncentrowana na rozwiązaniu konkretnego problemu. Terapeuta aktywnie projektuje interwencje ('strategie'), aby zmienić wzorzec. Paradoksalne interwencje: zalecenie robienia tego, czego pacjent chce uniknąć LUB nasilenia objawu. Przykład: pacjent z bezsennością – 'Proszę NIE zasypiać przed 2 w nocy, zostań na siłę czuwający'. Mechanizm: opór wobec polecenia → pacjent robi na przekór (zasypia). Przełamuje paradoks 'Im bardziej się staram zasnąć, tym mniej mogę'.",
+        },
+        {
+          id: 73,
+          category: "Psychologia Zdrowia (Psychologia Bólu)",
+          text: "Wyjaśnij różnicę między bólem ostrym a przewlekłym. Dlaczego w bólu przewlekłym konieczne jest podejście biopsychospołeczne?",
+          keywords: [
+            "ból ostry",
+            "ból przewlekły",
+            "sygnał",
+            "choroba",
+            "biopsychospołeczny",
+            "centralizacja",
+          ],
+          model:
+            "Ból ostry: sygnał ostrzegawczy, adaptacyjny (uszkodzenie tkanki → ochrona), ustępuje po zagojeniu. Ból przewlekły (>3-6 miesięcy): traci funkcję ochronną, staje się chorobą samą w sobie. Mechanizm: centralizacja bólu (zmiany w OUN, nadwrażliwość), komponenty psychologiczne (depresja, katastrofizowanie, lęk) i społeczne (izolacja, utrata pracy). Model BPS konieczny: samo leczenie farmakologiczne niewystarczające – potrzebna terapia CBT (zmiana przekonań o bólu), fizjoterapia, wsparcie społeczne.",
+        },
+        {
+          id: 74,
+          category: "Praktyka Oparta na Dowodach (EBP)",
+          text: "Czym jest praktyka oparta na dowodach (Evidence-Based Practice) w psychologii klinicznej? Wymień trzy filary EBP.",
+          keywords: [
+            "EBP",
+            "dowody naukowe",
+            "praktyka kliniczna",
+            "preferencje pacjenta",
+            "kompetencje",
+            "badania",
+          ],
+          model:
+            "EBP to integracja najlepszych dostępnych dowodów naukowych z ekspertyzą kliniczną i wartościami/preferencjami pacjenta przy podejmowaniu decyzji o interwencji. Trzy filary: 1. Najlepsze dostępne badania naukowe (RCT, meta-analizy – co działa?), 2. Kompetencje kliniczne terapeuty (doświadczenie, wiedza o kontekście), 3. Wartości i preferencje pacjenta (autonomia, cele życiowe). Cel: maksymalizacja skuteczności i etyczności interwencji.",
+        },
+        {
+          id: 75,
+          category:
+            "Koncepcja Psychodynamiczna (Winnicott - Obiekt Przejściowy)",
+          text: "Wyjaśnij koncepcję 'obiektu przejściowego' według Donalda Winnicotta. Podaj przykład i opisz jego funkcję rozwojową.",
+          keywords: [
+            "Winnicott",
+            "obiekt przejściowy",
+            "separacja",
+            "bezpieczeństwo",
+            "miś",
+            "kocyk",
+          ],
+          model:
+            "Obiekt przejściowy (Winnicott): pierwszy 'nie-ja' przedmiot (np. kocyk, pluszowy miś), który dziecko (~6-12 miesięcy) używa do radzenia sobie z lękiem separacyjnym od matki. Funkcja: symboliczne zastąpienie matki, źródło pocieszenia w jej nieobecności, pomoc w przejściu od całkowitej zależności do autonomii. Przykład: dziecko zasypia tylko z 'ulubioną kołderką'. To zdrowy mechanizm – przestrzeń między 'ja' a 'zewnętrznym światem', zalążek kreatywności i gry symbolicznej.",
+        },
+        {
+          id: 76,
+          category: "Asymetria w Komunikacji Klinicznej",
+          text: "Na czym polega asymetria w relacji terapeuta-pacjent? Wymień dwa aspekty tej asymetrii i wyjaśnij, jak terapeuta może minimalizować jej negatywne skutki.",
+          keywords: [
+            "asymetria",
+            "władza",
+            "wiedza",
+            "relacja terapeutyczna",
+            "terapeuta",
+            "pacjent",
+            "równowaga",
+          ],
+          model:
+            "Asymetria: nierównowaga władzy, wiedzy i kontekstu między terapeutą a pacjentem. Aspekty: 1. Asymetria wiedzy (terapeuta ma wiedzę ekspercką, pacjent jest laikiem), 2. Asymetria roli (terapeuta pomaga, pacjent prosi o pomoc – zależność). Minimalizacja: 1. Edukacja pacjenta (tłumaczenie, co się dzieje w terapii – demistyfikacja), 2. Partnerstwo (wspólne ustalanie celów, respektowanie autonomii), 3. Transparentność (otwartość co do procesu, brak 'tajemniczości'), 4. Świadomość własnej władzy (unikanie wykorzystania zależności).",
+        },
+        {
+          id: 77,
+          category: "Psychologia Zdrowia (Strategie Lazarusa)",
+          text: "Wymień dwa główne typy strategii radzenia sobie ze stresem według Lazarusa: skoncentrowane na problemie i na emocjach. Podaj przykłady obu i wskaż, kiedy która jest skuteczniejsza.",
+          keywords: [
+            "Lazarus",
+            "radzenie sobie",
+            "problem",
+            "emocje",
+            "kontrola",
+            "stres",
+          ],
+          model:
+            "1. Radzenie skoncentrowane na problemie (problem-focused): zmiana sytuacji stresowej – działanie, planowanie, szukanie informacji. Przykład: 'Mam egzamin → uczę się, organizujęczas'. Skuteczniejsze, gdy stresor jest kontrolowalny. 2. Radzenie skoncentrowane na emocjach (emotion-focused): regulacja emocji – relaks, wsparcie, reinterpretacja. Przykład: 'Śmierć bliskiej osoby → szukam wsparcia, płaczę, medytuję'. Skuteczniejsze, gdy stresor jest niekontrolowalny (choroba terminalna).",
+        },
+        {
+          id: 78,
+          category: "Koncepcja CBT (Warunkowanie Zastępcze - Bandura)",
+          text: "Wyjaśnij pojęcie warunkowania zastępczego (uczenia się przez obserwację) według Alberta Bandury. Podaj przykład nabywania fobii tą drogą.",
+          keywords: [
+            "Bandura",
+            "warunkowanie zastępcze",
+            "obserwacja",
+            "modelowanie",
+            "uczenie społeczne",
+            "fobia",
+          ],
+          model:
+            "Warunkowanie zastępcze (vicarious conditioning): uczenie się przez obserwację reakcji modela, bez bezpośredniego doświadczenia bodźca. Kluczowe w teorii społeczno-poznawczego uczenia Bandury. Przykład fobii: dziecko widzi, jak matka krzyczy ze strachu na widok pająka → dziecko uczy się, że pająk = niebezpieczny, rozwija lęk bez własnego traumatycznego doświadczenia. Mechanizm: obserwacja modelu → uwaga → zapamiętanie → naśladowanie emocji i reakcji.",
+        },
+        {
+          id: 79,
+          category: "Psychologia Kliniczna Dzieci (Play Therapy)",
+          text: "Dlaczego zabawa jest kluczowym narzędziem terapeutycznym w pracy z dziećmi? Wymień dwie funkcje zabawy w terapii dziecięcej.",
+          keywords: [
+            "play therapy",
+            "zabawa",
+            "dzieci",
+            "ekspresja",
+            "komunikacja",
+            "przepracowanie",
+          ],
+          model:
+            "Zabawa jako 'język dziecka' – dzieci nie mają rozwiniętych umiejętności werbalnych do wyrażania emocji i konfliktów. Funkcje zabawy: 1. Ekspresja emocji (dziecko 'odgrywa' traumę z lalkami, wyraża złość poprzez agresywną zabawę – bezpieczne ujście). 2. Przepracowanie trudnych doświadczeń (powtarzanie scenariuszy w zabawie pozwala 'oswajać' lęk, budować poczucie kontroli). Terapeuta obserwuje symbole w zabawie i pomaga nadać im sens.",
+        },
+        {
+          id: 80,
+          category: "Podstawy Biologiczne (Neurotransmitery - Dopamina)",
+          text: "Wyjaśnij rolę dopaminy w funkcjonowaniu mózgu. Opisz, jak zaburzenia dopaminergiczne prowadzą do objawów psychotycznych (schizofrenia).",
+          keywords: [
+            "dopamina",
+            "nagroda",
+            "motywacja",
+            "szlak mezolimbiczny",
+            "schizofrenia",
+            "objawy wytwórcze",
+          ],
+          model:
+            "Dopamina (DA): neuroprzekaźnik związany z układem nagrody, motywacją, ruchem, funkcjami poznawczymi. Kluczowe szlaki: mezolimbiczny (nagroda), mezokortykalny (funkcje wykonawcze), nigrostriatalny (ruch). Hipoteza dopaminowa schizofrenii: nadmiar DA w szlaku mezolimbicznym → objawy wytwórcze (halucynacje, urojenia). Niedobór DA w szlaku mezokortykalnym → objawy negatywne (apatia, spłycenie afektu). Leki przeciwpsychotyczne blokują receptory D2 → redukcja objawów wytwórczych.",
+        },
+        {
+          id: 81,
+          category: "Neuropsychologia Kliniczna",
+          text: "Czym zajmuje się neuropsychologia kliniczna? Podaj dwa przykłady zaburzeń, które diagnozuje i leczy neuropsycholog.",
+          keywords: [
+            "neuropsychologia",
+            "funkcje poznawcze",
+            "uszkodzenie mózgu",
+            "demencja",
+            "afazja",
+            "rehabilitacja",
+          ],
+          model:
+            "Neuropsychologia kliniczna bada związki między funkcjonowaniem mózgu a zachowaniem/procesami poznawczymi. Diagnozuje deficyty poznawcze po uszkodzeniu mózgu (udar, urazy, choroby neurodegeneracyjne). Przykłady: 1. Demencja (choroba Alzheimera) – diagnostyka zaburzeń pamięci, funkcji wykonawczych; rehabilitacja poznawcza, wsparcie rodziny. 2. Afazja (po udarze) – zaburzenia mowy/rozumienia; terapia logopedyczna + kompensacyjna. Narzędzia: testy neuropsychologiczne (WAIS, MMSE), obrazowanie mózgu.",
+        },
+        {
+          id: 82,
+          category: "Psychologia Zdrowia (Model Strachu przed Chorobą)",
+          text: "Wyjaśnij model strachu przed chorobą (health anxiety model). Jak lęk przed chorobą może prowadzić do błędnego koła hipochondrii?",
+          keywords: [
+            "lęk zdrowotny",
+            "hipochondria",
+            "uwaga",
+            "katastrofizowanie",
+            "reassurance seeking",
+            "błędne koło",
+          ],
+          model:
+            "Model: 1. Wyzwalacz (np. ból głowy) → 2. Interpretacja katastroficzna ('To guz mózgu!') → 3. Lęk i skupienie uwagi na ciele → 4. Wzrost percepcji objawów (hiperczujność) → 5. Zachowania bezpieczeństwa (szukanie uspokojenia u lekarzy, googling objawów) → 6. Krótkotrwała ulga, ale brak uczenia się ('Badania normalne, ale może przegapili coś?') → powrót do 1. Błędne koło: poszukiwanie uspokojenia podtrzymuje przekonanie, że jest się chorym. Terapia: CBT – ekspozycja na lęk bez reassurance, restrukturyzacja katastroficznych myśli.",
+        },
+        {
+          id: 83,
+          category: "Koncepcja Humanistyczna (Samorealizacja)",
+          text: "Wyjaśnij pojęcie 'samorealizacji' (self-actualization) według Maslowa i Rogersa. Jakie cechy charakteryzują osobę samorealizującą się?",
+          keywords: [
+            "samorealizacja",
+            "Maslow",
+            "Rogers",
+            "potencjał",
+            "autentyczność",
+            "akceptacja",
+            "rozwój",
+          ],
+          model:
+            "Samorealizacja (Maslow): najwyższa potrzeba w hierarchii – realizacja pełnego potencjału, bycie tym, kim naprawdę jesteś ('stać się wszystkim, czym można się stać'). Rogers: tendencja aktualizująca – wrodzone dążenie do wzrostu i rozwoju. Cechy osoby samorealizującej się (Maslow): akceptacja siebie i innych, autentyczność, spontaniczność, kreatywność, niezależność, doświadczenia szczytowe (peak experiences), wrażliwość społeczna, poczucie humoru. To proces, nie stan – nieustanne dążenie, a nie 'meta'.",
+        },
+      ];
+
+      // ============================================
+      // INTELIGENTNY SILNIK QUIZU
+      // ============================================
+
+      // NORMALIZACJA POLSKICH ZNAKÓW
+      function normalizePolish(text) {
+        const polishMap = {
+          ą: "a",
+          ć: "c",
+          ę: "e",
+          ł: "l",
+          ń: "n",
+          ó: "o",
+          ś: "s",
+          ź: "z",
+          ż: "z",
+          Ą: "a",
+          Ć: "c",
+          Ę: "e",
+          Ł: "l",
+          Ń: "n",
+          Ó: "o",
+          Ś: "s",
+          Ź: "z",
+          Ż: "z",
+        };
+        return text
+          .split("")
+          .map((char) => polishMap[char] || char)
+          .join("");
+      }
+
+      // STEMMING DLA JĘZYKA POLSKIEGO (uproszczony)
+      function polishStem(word) {
+        // Usuwamy typowe polskie końcówki
+        const suffixes = [
+          "acja",
+          "acji",
+          "acją",
+          "acji",
+          "acjom",
+          "acjami",
+          "acjach",
+          "ość",
+          "ości",
+          "ością",
+          "ościom",
+          "ościami",
+          "ościach",
+          "owanie",
+          "owaniu",
+          "owaniem",
+          "owaniach",
+          "anie",
+          "aniu",
+          "aniem",
+          "aniach",
+          "enie",
+          "eniu",
+          "eniem",
+          "eniach",
+          "ość",
+          "ości",
+          "ością",
+          "ach",
+          "ami",
+          "owi",
+          "iem",
+          "om",
+          "ę",
+          "ą",
+          "y",
+          "i",
+          "e",
+          "a",
+          "u",
+          "o",
+        ];
+
+        let stemmed = word.toLowerCase();
+
+        // Próbujemy usunąć najdłuższe końcówki najpierw
+        for (let suffix of suffixes) {
+          if (stemmed.endsWith(suffix) && stemmed.length > suffix.length + 2) {
+            stemmed = stemmed.slice(0, -suffix.length);
+            break;
+          }
+        }
+
+        return stemmed;
+      }
+
+      // LEVENSHTEIN DISTANCE (dla fuzzy matching)
+      function levenshteinDistance(a, b) {
+        const matrix = [];
+
+        for (let i = 0; i <= b.length; i++) {
+          matrix[i] = [i];
+        }
+
+        for (let j = 0; j <= a.length; j++) {
+          matrix[0][j] = j;
+        }
+
+        for (let i = 1; i <= b.length; i++) {
+          for (let j = 1; j <= a.length; j++) {
+            if (b.charAt(i - 1) === a.charAt(j - 1)) {
+              matrix[i][j] = matrix[i - 1][j - 1];
+            } else {
+              matrix[i][j] = Math.min(
+                matrix[i - 1][j - 1] + 1,
+                matrix[i][j - 1] + 1,
+                matrix[i - 1][j] + 1
+              );
+            }
+          }
+        }
+
+        return matrix[b.length][a.length];
+      }
+
+      // INTELIGENTNE SPRAWDZANIE CZY SŁOWO KLUCZOWE JEST W TEKŚCIE
+      function smartMatch(userText, keyword) {
+        // 1. Normalizacja
+        const normalizedUser = normalizePolish(userText.toLowerCase());
+        const normalizedKeyword = normalizePolish(keyword.toLowerCase());
+
+        // 2. Usuwamy interpunkcję
+        const cleanUser = normalizedUser.replace(/[^\w\s]/g, " ");
+        const cleanKeyword = normalizedKeyword.replace(/[^\w\s]/g, " ");
+
+        // 3. Sprawdzenie dokładnego dopasowania
+        if (cleanUser.includes(cleanKeyword)) {
+          return true;
+        }
+
+        // 4. Jeśli keyword to FRAZA (zawiera spację), sprawdź każde słowo osobno
+        const keywordWords = cleanKeyword
+          .split(/\s+/)
+          .filter((w) => w.length > 0);
+
+        if (keywordWords.length > 1) {
+          // Dla frazy: wszystkie słowa muszą się pojawić w user text
+          let allWordsFound = true;
+
+          for (let kwWord of keywordWords) {
+            // Pomijamy krótkie słówka typu "w", "na", "do"
+            if (kwWord.length <= 2) continue;
+
+            if (!smartMatchSingleWord(cleanUser, kwWord)) {
+              allWordsFound = false;
+              break;
+            }
+          }
+
+          if (allWordsFound) {
+            return true;
+          }
+        }
+
+        // 5. Dla pojedynczego słowa używamy starego algorytmu
+        return smartMatchSingleWord(cleanUser, cleanKeyword);
+      }
+
+      // POMOCNICZA FUNKCJA: sprawdzanie pojedynczego słowa
+      function smartMatchSingleWord(userText, keyword) {
+        const userWords = userText.split(/\s+/);
+        const keywordStem = polishStem(keyword);
+
+        for (let userWord of userWords) {
+          const userStem = polishStem(userWord);
+
+          // Porównanie rdzeni
+          if (userStem === keywordStem) {
+            return true;
+          }
+
+          // Fuzzy matching - dopuszczamy literówki
+          if (keyword.length > 4) {
+            const maxDistance = keyword.length > 7 ? 2 : 1;
+            const distance = levenshteinDistance(userWord, keyword);
+
+            if (distance <= maxDistance) {
+              return true;
+            }
+
+            // Sprawdzamy też z rdzeniami
+            const stemDistance = levenshteinDistance(userStem, keywordStem);
+            if (stemDistance <= maxDistance) {
+              return true;
+            }
+          } else if (keyword.length > 2) {
+            // Dla krótkich słów (3-4 znaki) tylko dokładne dopasowanie lub rdzeń
+            if (userWord === keyword || userStem === keywordStem) {
+              return true;
+            }
+          }
+        }
+
+        return false;
+      }
+
+      // GŁÓWNA APLIKACJA
+      const app = {
+        idx: 0,
+        starredQuestions: new Set(),
+        repeatMode: false,
+        questionSet: questions,
+        answeredQuestions: {},
+
+        init() {
+          this.loadProgress();
+          this.renderQuestion();
+        },
+
+        saveProgress() {
+          const state = {
+            idx: this.idx,
+            starredQuestions: Array.from(this.starredQuestions),
+            answeredQuestions: this.answeredQuestions,
+            repeatMode: this.repeatMode,
+            questionSetIds: this.questionSet.map((q) => q.id),
+          };
+          localStorage.setItem("quizProgress", JSON.stringify(state));
+        },
+
+        loadProgress() {
+          const saved = localStorage.getItem("quizProgress");
+          if (saved) {
+            try {
+              const state = JSON.parse(saved);
+              this.idx = state.idx || 0;
+              this.starredQuestions = new Set(state.starredQuestions || []);
+              this.answeredQuestions = state.answeredQuestions || {};
+              this.repeatMode = state.repeatMode || false;
+
+              if (state.repeatMode && state.questionSetIds) {
+                this.questionSet = questions.filter((q) =>
+                  state.questionSetIds.includes(q.id)
+                );
+              }
+
+              if (this.repeatMode) {
+                document.getElementById("repeat-banner").style.display =
+                  "block";
+              }
+            } catch (e) {
+              console.error("Błąd odczytu postępu:", e);
+            }
+          }
+        },
+
+        resetProgress() {
+          if (
+            confirm(
+              "Czy na pewno chcesz zresetować cały postęp? Ta operacja jest nieodwracalna."
+            )
+          ) {
+            localStorage.removeItem("quizProgress");
+            this.idx = 0;
+            this.starredQuestions = new Set();
+            this.answeredQuestions = {};
+            this.repeatMode = false;
+            this.questionSet = questions;
+
+            document.getElementById("completion-panel").style.display = "none";
+            document.getElementById("main-content").style.display = "block";
+            document.getElementById("repeat-banner").style.display = "none";
+
+            this.renderQuestion();
+          }
+        },
+
+        renderQuestion() {
+          const q = this.questionSet[this.idx];
+          document.getElementById("q-category").innerText = q.category;
+          document.getElementById("q-counter").innerText = `Pytanie ${
+            this.idx + 1
+          } / ${this.questionSet.length}`;
+          document.getElementById("q-text").innerText = q.text;
+
+          document.getElementById("user-input").value = "";
+          document.getElementById("user-input").disabled = false;
+          document.getElementById("feedback-panel").style.display = "none";
+          document.getElementById("btn-check").style.display = "block";
+          document.getElementById("btn-next").style.display = "none";
+          document.getElementById("btn-retry").style.display = "none";
+
+          if (this.answeredQuestions[q.id]) {
+            const saved = this.answeredQuestions[q.id];
+            document.getElementById("user-input").value = saved.userText;
+            if (saved.checked) {
+              this.checkAnswer(true);
+            }
+          }
+
+          const progress = (this.idx / this.questionSet.length) * 100;
+          document.getElementById("progress").style.width = `${progress}%`;
+
+          document.getElementById("btn-prev").disabled = this.idx === 0;
+          document.getElementById("btn-forward").disabled = false;
+
+          const starBtn = document.getElementById("star-btn");
+          if (this.starredQuestions.has(q.id)) {
+            starBtn.className = "star-button starred";
+          } else {
+            starBtn.className = "star-button unstarred";
+          }
+
+          this.saveProgress();
+        },
+
+        checkAnswer(isRestore = false) {
+          const userText = document.getElementById("user-input").value;
+          const q = this.questionSet[this.idx];
+
+          let hits = 0;
+          let keywordsHtml = "";
+
+          // UŻYCIE INTELIGENTNEGO SPRAWDZANIA
+          q.keywords.forEach((kw) => {
+            if (smartMatch(userText, kw)) {
+              hits++;
+              keywordsHtml += `<span class="keyword-tag tag-hit">✓ ${kw}</span>`;
+            } else {
+              keywordsHtml += `<span class="keyword-tag tag-missed">✗ ${kw}</span>`;
+            }
+          });
+
+          const score = Math.round((hits / q.keywords.length) * 100);
+
+          const scoreEl = document.getElementById("score-val");
+          scoreEl.innerText = `Twój wynik: ${score}% (Trafiono ${hits}/${q.keywords.length} słów kluczowych)`;
+
+          if (score >= 70) scoreEl.className = "score-display score-high";
+          else if (score >= 40) scoreEl.className = "score-display score-med";
+          else scoreEl.className = "score-display score-low";
+
+          document.getElementById("keywords-container").innerHTML =
+            keywordsHtml;
+          document.getElementById("model-text").innerText = q.model;
+
+          document.getElementById("feedback-panel").style.display = "block";
+
+          document.getElementById("btn-check").style.display = "none";
+          document.getElementById("user-input").disabled = true;
+
+          if (score < 100) {
+            document.getElementById("btn-retry").style.display = "block";
+          }
+          document.getElementById("btn-next").style.display = "block";
+
+          if (score < 70 && !isRestore) {
+            this.starredQuestions.add(q.id);
+            const starBtn = document.getElementById("star-btn");
+            starBtn.className = "star-button starred";
+          }
+
+          this.answeredQuestions[q.id] = {
+            userText: userText,
+            score: score,
+            checked: true,
+          };
+
+          if (this.idx === this.questionSet.length - 1) {
+            document.getElementById("btn-next").innerText = "ZAKOŃCZ TEST";
+          }
+
+          this.saveProgress();
+        },
+
+        retryQuestion() {
+          document.getElementById("feedback-panel").style.display = "none";
+          document.getElementById("btn-check").style.display = "block";
+          document.getElementById("btn-next").style.display = "none";
+          document.getElementById("btn-retry").style.display = "none";
+          document.getElementById("user-input").disabled = false;
+          document.getElementById("user-input").focus();
+        },
+
+        nextQuestion() {
+          if (this.idx < this.questionSet.length - 1) {
+            this.idx++;
+            this.renderQuestion();
+          } else {
+            if (!this.repeatMode) {
+              this.showCompletionPanel();
+            } else {
+              alert(
+                "Gratulacje! Ukończyłeś tryb powtórki. Odśwież stronę, aby zacząć od nowa."
+              );
+              this.idx = 0;
+              this.renderQuestion();
+            }
+          }
+        },
+
+        prevQuestion() {
+          if (this.idx > 0) {
+            const currentQ = this.questionSet[this.idx];
+            delete this.answeredQuestions[currentQ.id];
+            this.idx--;
+            this.renderQuestion();
+          }
+        },
+
+        forwardQuestion() {
+          if (this.idx < this.questionSet.length - 1) {
+            this.idx++;
+            this.renderQuestion();
+          } else {
+            if (!this.repeatMode) {
+              this.showCompletionPanel();
+            }
+          }
+        },
+
+        toggleStar() {
+          const q = this.questionSet[this.idx];
+          if (this.starredQuestions.has(q.id)) {
+            this.starredQuestions.delete(q.id);
+          } else {
+            this.starredQuestions.add(q.id);
+          }
+          this.renderQuestion();
+        },
+
+        showCompletionPanel() {
+          document.getElementById("main-content").style.display = "none";
+          document.getElementById("completion-panel").style.display = "block";
+          document.getElementById("starred-count").innerText =
+            this.starredQuestions.size;
+
+          if (this.starredQuestions.size > 0) {
+            this.renderRepeatList();
+            document.getElementById("repeat-list-container").style.display =
+              "block";
+          } else {
+            document.getElementById("repeat-list-container").style.display =
+              "none";
+          }
+        },
+
+        renderRepeatList() {
+          const container = document.getElementById("repeat-items");
+          container.innerHTML = "";
+
+          this.starredQuestions.forEach((qId) => {
+            const q = questions.find((question) => question.id === qId);
+            if (q) {
+              const item = document.createElement("div");
+              item.className = "repeat-item";
+              item.innerHTML = `
+                <span><strong>${q.category}</strong>: ${q.text.substring(
+                0,
+                60
+              )}...</span>
+                <button onclick="app.removeFromRepeatList(${qId})">Usuń</button>
+              `;
+              container.appendChild(item);
+            }
+          });
+        },
+
+        removeFromRepeatList(qId) {
+          this.starredQuestions.delete(qId);
+          document.getElementById("starred-count").innerText =
+            this.starredQuestions.size;
+
+          if (this.starredQuestions.size === 0) {
+            document.getElementById("repeat-list-container").style.display =
+              "none";
+          } else {
+            this.renderRepeatList();
+          }
+          this.saveProgress();
+        },
+
+        startRepeatMode() {
+          this.repeatMode = true;
+          this.questionSet = questions.filter((q) =>
+            this.starredQuestions.has(q.id)
+          );
+          this.idx = 0;
+          this.answeredQuestions = {};
+
+          document.getElementById("completion-panel").style.display = "none";
+          document.getElementById("main-content").style.display = "block";
+          document.getElementById("repeat-banner").style.display = "block";
+
+          this.saveProgress();
+          this.renderQuestion();
+        },
+
+        restartQuiz() {
+          this.repeatMode = false;
+          this.questionSet = questions;
+          this.idx = 0;
+          this.answeredQuestions = {};
+
+          document.getElementById("completion-panel").style.display = "none";
+          document.getElementById("main-content").style.display = "block";
+          document.getElementById("repeat-banner").style.display = "none";
+
+          this.saveProgress();
+          this.renderQuestion();
+        },
+      };
+
+      app.init();
+    </script>
+  </body>
+</html>
